@@ -116,7 +116,7 @@ function enviar_(correo, nombre, lista, novedad) {
         (grupos.length > 1 ? '<p>Por el tamaño de los archivos, te llegan en ' + grupos.length + ' correos.</p>' : '') +
         '<p>También preparamos fichas, solucionarios y presentaciones por subtema de Física IB en español. ' +
         'Puedes hojear A.1 Cinemática completo aquí: <a href="' + ENLACE_MATERIALES + '">' + ENLACE_MATERIALES + '</a></p>' +
-        '<p>Si tienes cualquier consulta, responde a este correo o escríbenos por WhatsApp al +51 936 467 998.</p>' +
+        '<p>Si tienes cualquier consulta, responde a este correo o escríbenos por Telegram (@Ibsevenoficial) o por WhatsApp al +51 922 118 158.</p>' +
         '<p>Un saludo,<br>IB Seven · Física IB</p>' +
         (novedad ? '<p style="color:#777;font-size:12px">Si prefieres no recibir más novedades, responde a este correo con la palabra BAJA.</p>' : ''),
       attachments: g.map(x => x.pdf),
