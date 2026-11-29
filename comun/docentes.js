@@ -16,4 +16,4 @@
   if (docente) document.documentElement.classList.add('docente');
 })();
 
-/* Antes los enlaces a la plataforma abrían el modo invitado; desde el 28 nov 2026 todos se registran (48 h de acceso completo). */
+/* Antes los enlaces a la plataforma abrían el modo invitado; desde el 28 nov 2026 todos se registran (48 h de acceso completo; hasta el 31 dic 2026, promoción: acceso completo hasta esa fecha — ver comun/promo.js). */
