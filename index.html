@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laboratorio de Física IB</title>
 <meta name="description" content="Simulaciones interactivas de Física IB (Programa del Diploma) para practicar.">
-<link rel="stylesheet" href="comun/estilo.css?v=202611281549">
-<script src="comun/docentes.js?v=202611281549"></script>
+<link rel="stylesheet" href="comun/estilo.css?v=202611281942">
+<script src="comun/docentes.js?v=202611281942"></script>
 <style>
   .portal { display: grid; grid-template-columns: 290px 1fr; min-height: calc(100vh - 56px); }
   .menu {
@@ -110,6 +110,10 @@
   .anuncio.gratis { border-color: #3A8F64; background: #EAF5EE; }
   .anuncio.gratis:hover { background: #DCEFE3; }
   .anuncio.gratis .anuncio-etiqueta { background: var(--velocidad); color: #FFF; }
+  .anuncios.uno { grid-template-columns: 1fr; }
+  .anuncio.plataforma { border-color: #2E74B5; background: #E6EFF8; }
+  .anuncio.plataforma:hover { background: #D8E6F4; }
+  .anuncio.plataforma .anuncio-etiqueta { background: #1F4D78; color: #FFF; }
 </style>
 <link rel="icon" type="image/png" href="./favicon.png?v=1">
 </head>
@@ -136,6 +140,13 @@
   </nav>
 
   <main class="contenido">
+    <div class="anuncios uno">
+      <a class="anuncio plataforma" href="https://script.google.com/macros/s/AKfycbxDHmHfbRNaGnRdTrSKG6PamDaMl_wWhwGceZfeOowrxNBUlfYSZgq5N6ZK6btmq1Oo/exec" target="_blank" rel="noopener">
+        <span class="anuncio-etiqueta">Past papers</span>
+        <span class="anuncio-texto"><b>Practica past papers de Física IB por subtema, con nota estimada.</b> Regístrate gratis: 48 horas de acceso completo y después A.1 libre.</span>
+        <span class="anuncio-flecha">Crear cuenta gratis →</span>
+      </a>
+    </div>
     <div class="anuncios solo-docentes">
       <a class="anuncio" href="materiales/">
         <span class="anuncio-etiqueta">Para docentes</span>
@@ -164,7 +175,7 @@
 
 <footer class="pie">Física · Programa del Diploma · IB Seven</footer>
 
-<script src="catalogo.js?v=202611281549"></script>
+<script src="catalogo.js?v=202611281942"></script>
 <script>
 (function () {
   const C = window.CATALOGO;
