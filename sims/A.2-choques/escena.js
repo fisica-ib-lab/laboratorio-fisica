@@ -101,6 +101,14 @@
     ctx.lineWidth = 1.5; ctx.strokeStyle = COL.tinta; ctx.stroke();
     textoRico(ctx, [[o.letra, false]], xc, yT + 12.5, 13, COL.azulOsc, 'center', true);
     // pesas ranuradas: cada una 0,25 kg (el carrito vacío es 0,25 kg)
+    if (o.caja !== undefined) {
+      // caja abierta que se llena de arena (o.caja = fracción llena, de 0 a 1)
+      const wc = wC * 0.86, hc = 16, x0 = xc - wc / 2, y0 = yT - hc;
+      if (o.caja > 0) { ctx.fillStyle = '#D9B779'; const h = (hc - 2) * Math.min(1, o.caja); ctx.fillRect(x0 + 1.5, yT - 1 - h, wc - 3, h); }
+      ctx.strokeStyle = COL.tinta; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, yT); ctx.lineTo(x0 + wc, yT); ctx.lineTo(x0 + wc, y0); ctx.stroke();
+      return { yT: y0, yB, wC, xc, xLibre: xc + wC / 2, yCuerpo: yT };
+    }
     const nP = Math.round((o.m - 0.25) / 0.25), wp = Math.min(wC * 0.62, 34);
     for (let i = 0; i < nP; i++) {
       const y = yT - 4 * (i + 1);
@@ -118,7 +126,7 @@
     const largo = o.largoPar * pxm - 9;       // el sensor ocupa parte del largo del parachoques
     const xLibre = xBase + o.lado * Math.max(2, largo - o.comp * pxm);
     parachoques(ctx, o.tipo, xBase, xLibre, yT + 10, 10, o.pasador);
-    return { yT, yB, wC, xc, xLibre };
+    return { yT, yB, wC, xc, xLibre, yCuerpo: yT };
   }
 
   function banderin(ctx, id, x, yT, v, ahora, jugando, dt) {
@@ -178,6 +186,7 @@
 
   /* o = { sol, est, ver: {valores, cm, huellas}, jugando, lenta (factor o null), fin } */
   function dibujarEscena(cv, o) {
+    if (o.sol.cfg.montaje === 'mesa') return dibujarMesa(cv, o);
     ultimo = o;
     const lienzo = prepararLienzo(cv);
     if (lienzo.w < 20) return;
@@ -186,7 +195,8 @@
     ctx.scale(k, k);
     const w = lienzo.w / k, h = lienzo.h / k;
     const ancha = w >= 640;
-    const c = o.sol.cfg, e = o.est, tope = c.montaje === 'tope';
+    const c = o.sol.cfg, e = o.est, tope = c.montaje === 'tope' || c.montaje === 'arena', arena = c.montaje === 'arena';
+    const oc = o.ocultos || {};
     const ahora = performance.now();
     const dt = bandera.ultimo === null ? 0 : Math.min(0.05, (ahora - bandera.ultimo) / 1000);
     bandera.ultimo = ahora;
@@ -230,7 +240,7 @@
     // topes de los extremos del riel
     ctx.strokeStyle = COL.tinta; ctx.lineWidth = 1.2; ctx.fillStyle = MET.medio;
     ctx.fillRect(rx0 - 1, yP - 12, 5, 12); ctx.strokeRect(rx0 - 1, yP - 12, 5, 12);
-    if (!tope) { ctx.fillRect(rx1 - 4, yP - 12, 5, 12); ctx.strokeRect(rx1 - 4, yP - 12, 5, 12); }
+    if (!tope || arena) { ctx.fillRect(rx1 - 4, yP - 12, 5, 12); ctx.strokeRect(rx1 - 4, yP - 12, 5, 12); }
     // números de la escala
     for (let cm = 0; cm <= 200; cm += escala.pxm > 250 ? 25 : 50) {
       ctx.font = `${cm === 0 ? '700 ' : ''}13px ${LETRA}`; ctx.fillStyle = cm === 0 ? COL.azulOsc : COL.suave;
@@ -265,7 +275,7 @@
 
     // Tope fijo con sensor de fuerza (montaje del rebote)
     const tipoPar = c.tipo === 'explosion' ? null : c.tipo;
-    if (tope) {
+    if (tope && !arena) {
       const xT = X(Ch.X_TOPE);
       ctx.strokeStyle = COL.tinta; ctx.lineWidth = 1.2;
       ctx.fillStyle = MET.oscuro; ctx.fillRect(xT + 9, yP - 44, 12, 44); ctx.strokeRect(xT + 9, yP - 44, 12, 44);   // soporte
@@ -288,14 +298,53 @@
     const explosion = c.tipo === 'explosion';
     const pasador = explosion && e.t < Ch.T_PASADOR - 1e-9;
     const dA = tope ? e.d / 2 : explosion ? e.d : e.d / 2, dB = tope ? 0 : explosion ? 0 : e.d / 2;
-    const geoA = carrito(ctx, X(e.xA), yP, { letra: 'A', colores: CAR.A, m: c.mA, s: e.xA, lado: 1, tipo: explosion ? 'embolo' : tipoPar, largoPar: Ch.B_PAR, comp: dA, pasador, jugando: o.jugando });
+    // Arena: tolva ancha sobre el riel y lluvia de arena mientras cae
+    if (arena) {
+      const yTol = yP - 138, xt0 = X(0.22), xt1 = X(1.95);
+      ctx.strokeStyle = COL.tinta; ctx.lineWidth = 1.2;
+      ctx.fillStyle = MET.claro; ctx.beginPath(); ctx.moveTo(xt0, yTol - 14); ctx.lineTo(xt1, yTol - 14); ctx.lineTo(xt1 - 6, yTol); ctx.lineTo(xt0 + 6, yTol); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#D9B779'; ctx.fillRect(xt0 + 3, yTol - 13, xt1 - xt0 - 6, 5);
+      if (e.fase === 'arena') {
+        const fase = QUIETO ? 0 : (performance.now() / 600) % 1;
+        const xcA = X(e.xA), wC = Ch.L_CARRO * escala.pxm * 0.86;
+        ctx.strokeStyle = '#B8935A'; ctx.lineWidth = 1.2;
+        for (let x = xt0 + 10; x < xt1 - 6; x += 9) {
+          const dentro = Math.abs(x - xcA) < wC / 2 - 2;
+          const yFin = dentro ? yP - 28 - 16 * (1 - Math.min(1, e.arena / Ch.ARENA.mMax)) : yP;
+          ctx.globalAlpha = dentro ? 0.95 : 0.35;
+          for (let k = 0; k < 4; k++) {
+            const desfase = Math.abs(Math.sin(x * 12.9898) * 43758.5453) % 1;     // cada chorro con su propio ritmo
+            const y = yTol + 2 + ((k / 4 + fase + desfase) % 1) * (yFin - yTol - 2);
+            linea(ctx, x, y, x, Math.min(yFin, y + 5));
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+      ctx.font = `12px ${LETRA}`; ctx.fillStyle = COL.suave; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText('tolva: la arena cae en vertical', xt1 - 8, yTol + 10);
+    }
+    const geoA = arena
+      ? carrito(ctx, X(e.xA), yP, { letra: 'A', colores: CAR.A, m: c.mA, s: e.xA, lado: 1, caja: e.arena / Ch.ARENA.mMax, jugando: o.jugando })
+      : carrito(ctx, X(e.xA), yP, { letra: 'A', colores: CAR.A, m: c.mA, s: e.xA, lado: 1, tipo: explosion ? 'embolo' : tipoPar, largoPar: Ch.B_PAR, comp: dA, pasador, jugando: o.jugando });
+    // Arena con la mano: cuerda y dinamómetro delante del carrito
+    if (arena && c.mantener) {
+      const xb = geoA.xc + geoA.wC / 2, yc = geoA.yCuerpo + 10, xd = xb + 44;
+      ctx.strokeStyle = COL.tinta; ctx.lineWidth = 1.2; linea(ctx, xb, yc, xd, yc);
+      rectRedondo(ctx, xd, yc - 6, 34, 12, 4); ctx.fillStyle = MET.claro; ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = MET.oscuro; ctx.beginPath(); for (let i = 0; i <= 6; i++) ctx.lineTo(xd + 6 + i * 3.6, yc + (i % 2 ? -3 : 3)); ctx.stroke();
+      if (e.F > 0) {
+        flecha(ctx, xb + 2, yc - 13, xb + 40, yc - 13, FUERZA, 3, 9);
+        const val = o.ver.valores && !oc.F ? [[' = ' + numero(e.F, 3) + ' N', false]] : [];
+        textoRico(ctx, [['F', true], [' de la mano', false]].concat(val), xb + 44, yc - 13, 13, FUERZA, 'left', true);
+      }
+    }
     vecinos.push(['A', geoA, e.vA, e.pA, CAR.A]);
     if (!tope) {
       const geoB = carrito(ctx, X(e.xB), yP, { letra: 'B', colores: CAR.B, m: c.mB, s: e.xB, lado: -1, tipo: explosion ? 'placa' : tipoPar, largoPar: Ch.B_PAR, comp: dB, jugando: o.jugando });
       vecinos.push(['B', geoB, e.vB, e.pB, CAR.B]);
     }
     let inquieto = false;
-    for (const [id, g, v] of vecinos) if (g.wC >= 40) inquieto = banderin(ctx, id, g.xc + (id === 'A' ? -1 : 1) * g.wC * 0.32, g.yT, v, ahora, o.jugando, dt) || inquieto;
+    for (const [id, g, v] of vecinos) if (g.wC >= 40 && !arena) inquieto = banderin(ctx, id, g.xc + (id === 'A' ? -1 : 1) * g.wC * 0.32, g.yT, v, ahora, o.jugando, dt) || inquieto;
 
     // Centro de masa (sobre el riel)
     if (o.ver.cm && !tope) {
@@ -309,17 +358,17 @@
     }
 
     // Fuerzas de contacto: salen del borde del cuerpo, alineadas con su centro
-    if (e.F > 1e-9) {
+    if (e.F > 1e-9 && !arena) {
       const pxN = 60 / Math.max(o.sol.Fmax, 1e-9), L = e.F * pxN;
       const g = geoA, yc = g.yT + 10;
       const ladoA = g.xc - g.wC / 2 - 6;
       flecha(ctx, ladoA, yc, ladoA - L, yc, FUERZA, 3.5, Math.min(12, L));
-      const rotA = [['F', true], [ancha ? (tope ? ' del tope' : ' de B') + ' sobre A' : '', false]].concat(o.ver.valores ? [[' = ' + numero(e.F, e.F >= 10 ? 1 : 2) + ' N', false]] : []);
+      const rotA = [['F', true], [ancha ? (tope ? ' del tope' : ' de B') + ' sobre A' : '', false]].concat(o.ver.valores && !oc.F ? [[' = ' + numero(e.F, e.F >= 10 ? 1 : 2) + ' N', false]] : []);
       rotuloFuerza(ctx, rotA, ladoA - L - 5, yc, 'right', w);
       if (!tope) {
         const gb = vecinos[1][1], ladoB = gb.xc + gb.wC / 2 + 6;
         flecha(ctx, ladoB, yc, ladoB + L, yc, FUERZA, 3.5, Math.min(12, L));
-        const rotB = [['F', true], [ancha ? ' de A sobre B' : '', false]].concat(o.ver.valores ? [[' = ' + numero(e.F, e.F >= 10 ? 1 : 2) + ' N', false]] : []);
+        const rotB = [['F', true], [ancha ? ' de A sobre B' : '', false]].concat(o.ver.valores && !oc.F ? [[' = ' + numero(e.F, e.F >= 10 ? 1 : 2) + ' N', false]] : []);
         rotuloFuerza(ctx, rotB, ladoB + L + 5, yc, 'left', w);
       }
     }
@@ -331,7 +380,7 @@
     for (const [id, g, v, p, col] of vecinos) {
       if (Math.abs(v) > 1e-6) flecha(ctx, g.xc, yV, g.xc + v / vMax * 55, yV, COL.vel, 3.5, 10);
       if (Math.abs(p) > 1e-6) flecha(ctx, g.xc, yPm, g.xc + p / pMax * 55, yPm, PCOL, 3.5, 10);
-      if (o.ver.valores) pild.push({ g, partes: [[[['v', true], [id, false, true], [' = ' + n2(v) + ' m s⁻¹', false]], COL.vel, COL.velFondo], [[['p', true], [id, false, true], [' = ' + n2(p) + ' kg m s⁻¹', false]], PCOL, COL.azulFondo]], col });
+      if (o.ver.valores && !oc[id]) pild.push({ g, partes: [[[['v', true], [id, false, true], [' = ' + n2(v) + ' m s⁻¹', false]], COL.vel, COL.velFondo], [[['p', true], [id, false, true], [' = ' + n2(p) + ' kg m s⁻¹', false]], PCOL, COL.azulFondo]], col });
     }
     // píldoras de valores (dos filas), sin salirse ni pisarse
     const filas = [yPil - 18, yPil];
@@ -350,19 +399,16 @@
     }
   }
 
-  /* Barras «antes / ahora»: p (con signo) y Ek de A, de B y del total.
-     o = { antes, ahora, tope } (estados de comun/choques.js) */
+  /* Barras «antes / ahora».
+     o = { grupos: [{ tit: partes, antes: [A, B, total] (null = no hay), ahora: [...] }], ocultarAhora } */
   function dibujarBarras(cv, o) {
     const { ctx, w, h } = prepararLienzo(cv);
     if (w < 40 || h < 40) return;
-    const grupos = [
-      { tit: [['p', true], [' / kg m s⁻¹', false]], val: (s) => [s.pA, o.tope ? null : s.pB, s.p] },
-      { tit: [['E', true], ['k', false, true], [' / J', false]], val: (s) => [s.EkA, o.tope ? null : s.EkB, s.Ek] }
-    ];
-    const anchoG = (w - 8) / 2;
+    const grupos = o.grupos;
+    const anchoG = (w - 8) / grupos.length;
     grupos.forEach((g, gi) => {
-      const x0 = 4 + gi * anchoG, va = g.val(o.antes), vn = g.val(o.ahora);
-      const todos = va.concat(vn).filter(x => x !== null);
+      const x0 = 4 + gi * anchoG, va = g.antes, vn = o.ocultarAhora ? va.map(() => null) : g.ahora;
+      const todos = va.concat(vn).filter(x => x !== null && x !== undefined);
       let lo = Math.min(0, ...todos), hi = Math.max(0, ...todos);
       if (hi - lo < 1e-9) hi = lo + 1;
       const yT = 18, yB = h - 30, Y = (v) => yB - (v - lo) / (hi - lo) * (yB - yT);
@@ -370,29 +416,120 @@
       ctx.strokeStyle = COL.tinta; ctx.lineWidth = 1.2;
       linea(ctx, x0 + 4, Y(0), x0 + anchoG - 4, Y(0));
       const nombres = ['A', 'B', 'total'], cols = [CAR.A.linea, CAR.B.linea, COL.tinta];
-      const huecos = 3, wb = (anchoG - 16) / (3 * 2 + huecos);
+      const wb = (anchoG - 16) / 9;
       let x = x0 + 8;
       for (let i = 0; i < 3; i++) {
-        if (va[i] === null) { x += 2 * wb + wb; continue; }
-        // antes: contorno discontinuo y relleno claro; ahora: relleno
+        if (va[i] === null || va[i] === undefined) { x += 3 * wb; continue; }
         ctx.save(); ctx.setLineDash([3, 2]); ctx.strokeStyle = cols[i]; ctx.lineWidth = 1.5;
         ctx.fillStyle = 'rgba(200,210,222,0.35)';
         ctx.fillRect(x, Math.min(Y(va[i]), Y(0)), wb, Math.abs(Y(va[i]) - Y(0)));
         ctx.strokeRect(x, Math.min(Y(va[i]), Y(0)), wb, Math.abs(Y(va[i]) - Y(0)));
         ctx.restore();
-        ctx.fillStyle = cols[i]; ctx.fillRect(x + wb, Math.min(Y(vn[i]), Y(0)), wb, Math.abs(Y(vn[i]) - Y(0)));
+        if (vn[i] !== null && vn[i] !== undefined) { ctx.fillStyle = cols[i]; ctx.fillRect(x + wb, Math.min(Y(vn[i]), Y(0)), wb, Math.abs(Y(vn[i]) - Y(0))); }
+        else if (o.ocultarAhora) { ctx.font = `700 13px ${LETRA}`; ctx.fillStyle = COL.suave; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', x + 1.5 * wb, (yT + yB) / 2); }
         ctx.font = `12px ${LETRA}`; ctx.fillStyle = i === 2 ? COL.tinta : cols[i]; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.fillText(nombres[i], x + wb, yB + 4);
-        x += 2 * wb + wb;
+        x += 3 * wb;
       }
     });
-    // leyenda
     ctx.font = `12px ${LETRA}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     const yl = h - 8;
     ctx.save(); ctx.setLineDash([3, 2]); ctx.strokeStyle = COL.suave; ctx.lineWidth = 1.5; ctx.strokeRect(8, yl - 5, 12, 10); ctx.restore();
     ctx.fillStyle = COL.suave; ctx.fillText('antes del choque', 24, yl);
-    ctx.fillStyle = COL.suave; ctx.fillRect(w / 2 + 4, yl - 5, 12, 10); ctx.fillText('ahora', w / 2 + 20, yl);
+    ctx.fillStyle = COL.suave; ctx.fillRect(w / 2 + 4, yl - 5, 12, 10); ctx.fillText(o.ocultarAhora ? 'ahora (oculto)' : 'ahora', w / 2 + 20, yl);
   }
 
-  window.ChoquesEscena = { CAR, FUERZA, PCOL, dibujarEscena, dibujarBarras };
+  /* ---------- NS · Mesa de aire vista desde arriba ---------- */
+  function dibujarMesa(cv, o) {
+    ultimo = o;
+    const lienzo = prepararLienzo(cv);
+    if (lienzo.w < 20) return;
+    const ctx = lienzo.ctx, w = lienzo.w, h = lienzo.h;
+    const M = Ch.MESA, c = o.sol.cfg, e = o.est, oc = o.ocultos || {};
+    // escala: la mesa (1,2 m × 0,6 m) ocupa el lienzo dejando margen
+    const mx = 44, myA = 30, myB = 20;
+    const k = Math.min((w - 2 * mx) / M.ancho, (h - myA - myB) / M.alto);
+    const ox = (w - k * M.ancho) / 2, oy = myA + (h - myA - myB - k * M.alto) / 2;
+    const X = (x) => ox + x * k, Y = (y) => oy + (M.alto / 2 - y) * k;
+    pildora(ctx, [['vista desde arriba', false]], 70, 14, 13, COL.azul, COL.azulFondo, COL.azulOsc);
+    if (o.lenta === null && o.fin) pildora(ctx, [[o.fin, false]], w - 100, 14, 13, COL.ambar, COL.ambarFondo, COL.ambar, 160, w - 4);
+    // mesa con su borde de aluminio y agujeros de aire
+    ctx.fillStyle = MET.medio; ctx.fillRect(X(0) - 6, Y(M.alto / 2) - 6, k * M.ancho + 12, k * M.alto + 12);
+    ctx.fillStyle = '#EEF2F7'; ctx.fillRect(X(0), Y(M.alto / 2), k * M.ancho, k * M.alto);
+    ctx.strokeStyle = COL.tinta; ctx.lineWidth = 1.2; ctx.strokeRect(X(0) - 6, Y(M.alto / 2) - 6, k * M.ancho + 12, k * M.alto + 12); ctx.strokeRect(X(0), Y(M.alto / 2), k * M.ancho, k * M.alto);
+    ctx.fillStyle = '#C9D3DF';
+    const paso = 0.05;
+    for (let x = paso; x < M.ancho - 1e-9; x += paso) for (let y = -M.alto / 2 + paso; y < M.alto / 2 - 1e-9; y += paso) { ctx.beginPath(); ctx.arc(X(x), Y(y), 1.2, 0, 2 * Math.PI); ctx.fill(); }
+    // ejes x e y
+    flecha(ctx, X(0) + 8, Y(-M.alto / 2) - 8, X(0) + 48, Y(-M.alto / 2) - 8, COL.azul, 2, 8);
+    flecha(ctx, X(0) + 8, Y(-M.alto / 2) - 8, X(0) + 8, Y(-M.alto / 2) - 48, COL.azul, 2, 8);
+    textoRico(ctx, [['x', true], [' +', false]], X(0) + 52, Y(-M.alto / 2) - 8, 12, COL.azulOsc, 'left', true);
+    textoRico(ctx, [['y', true], [' +', false]], X(0) + 14, Y(-M.alto / 2) - 50, 12, COL.azulOsc, 'left', true);
+    // trayectoria inicial de A (raya) y línea de los centros en el contacto
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = COL.suave; ctx.lineWidth = 1;
+    linea(ctx, X(M.x1), Y(c.b), X(M.ancho), Y(c.b));
+    if (o.sol.t1 !== null && e.t > o.sol.t1) {
+      const ec = o.sol.estado(o.sol.t1);
+      ctx.strokeStyle = COL.tinta; linea(ctx, X(ec.x1[0]), Y(ec.x1[1]), X(ec.x2[0]), Y(ec.x2[1]));
+    }
+    ctx.restore();
+    // huellas
+    if (o.ver.huellas) for (let t = 0; t <= e.t + 1e-9; t += 0.1) {
+      const s = o.sol.estado(t);
+      for (const [q, col] of [[s.x1, CAR.A.linea], [s.x2, CAR.B.linea]]) { ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 2.8, 0, 2 * Math.PI); ctx.fillStyle = col; ctx.fill(); }
+    }
+    // discos
+    const disco = (q, col, letra, fondo) => {
+      ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), M.r * k, 0, 2 * Math.PI); ctx.fillStyle = fondo; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.stroke();
+      ctx.lineWidth = 1.3; ctx.strokeStyle = COL.tinta; ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), M.r * k + 1.5, 0, 2 * Math.PI); ctx.stroke();
+      textoRico(ctx, [[letra, false]], X(q[0]), Y(q[1]), 13, COL.azulOsc, 'center', true);
+    };
+    disco(e.x1, CAR.A.linea, 'A', '#B5CFEC'); disco(e.x2, CAR.B.linea, 'B', '#F4DDB5');
+    // velocidades (verde), a escala
+    const kv = 70 / Math.max(0.2, c.uA);
+    for (const [q, vv, id] of [[e.x1, e.v1, 'A'], [e.x2, e.v2, 'B']]) {
+      const L = Math.hypot(vv[0], vv[1]);
+      if (L < 1e-6) continue;
+      const ux = vv[0] / L, uy = vv[1] / L, R0 = M.r * k + 3;
+      const x0 = X(q[0]) + ux * R0, y0 = Y(q[1]) - uy * R0;
+      flecha(ctx, x0, y0, x0 + vv[0] * kv, y0 - vv[1] * kv, COL.vel, 3.5, 10);
+      const yp = Math.max(30, Math.min(h - 12, y0 - vv[1] * kv - uy * 14 - 10));
+      if (o.ver.valores && !oc[id]) pildora(ctx, [['v', true], [id, false, true], [' = ' + n2(L) + ' m s⁻¹', false]], x0 + vv[0] * kv + ux * 50, yp, 12, COL.vel, COL.velFondo, COL.vel, 4, w - 4);
+    }
+  }
+
+  /* Triángulo de cantidades de movimiento (NS): p de A antes; p de A y de B después, uno tras otro. */
+  function dibujarTriangulo(cv, o) {
+    const { ctx, w, h } = prepararLienzo(cv);
+    if (w < 40 || h < 40) return;
+    textoRico(ctx, [['Cantidades de movimiento (vectores)', false]], w / 2, 12, 13, COL.azulOsc, 'center', true);
+    const a = o.antes, d = o.despues;
+    if (!d || o.ocultar) {
+      ctx.font = `14px ${LETRA}`; ctx.fillStyle = COL.suave; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(o.ocultar ? 'Se muestra al resolver la pregunta' : 'Aparece después del choque', w / 2, h / 2);
+      return;
+    }
+    const P = a.P, pA = d.P1, pB = d.P2;
+    const xs = [0, P[0], pA[0]], ys = [0, P[1], pA[1]];
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const k = Math.min((w - 60) / Math.max(1e-6, maxX - minX), (h - 70) / Math.max(1e-6, maxY - minY, (maxX - minX) * 0.3));
+    const ox = 30 - minX * k + ((w - 60) - (maxX - minX) * k) / 2, oy = 34 + maxY * k + ((h - 70) - (maxY - minY) * k) / 2;
+    const X = (x) => ox + x * k, Y = (y) => oy - y * k;
+    ctx.save(); ctx.setLineDash([7, 4]); flecha(ctx, X(0), Y(0), X(P[0]), Y(P[1]), COL.tinta, 3, 11); ctx.restore();
+    flecha(ctx, X(0), Y(0), X(pA[0]), Y(pA[1]), CAR.A.linea, 3.5, 11);
+    flecha(ctx, X(pA[0]), Y(pA[1]), X(pA[0] + pB[0]), Y(pA[1] + pB[1]), CAR.B.linea, 3.5, 11);
+    const et = (partes, x, y, col) => textoRico(ctx, partes, x, y, 13, col, 'center', true);
+    et([['p', true], ['A', false, true], [' antes', false]], X(P[0] / 2), Y(P[1] / 2) + 14, COL.tinta);
+    et([['p', true], ['A', false, true], ['′', false]], X(pA[0] / 2) - 12, Y(pA[1] / 2) - 10, CAR.A.linea);
+    et([['p', true], ['B', false, true], ['′', false]], X(pA[0] + pB[0] / 2) + 16, Y(pA[1] + pB[1] / 2) - 8, CAR.B.linea);
+    // ángulo entre las velocidades de después
+    const L1 = Math.hypot(...d.v1), L2 = Math.hypot(...d.v2);
+    if (L1 > 1e-9 && L2 > 1e-9) {
+      const ang = Math.acos(Math.max(-1, Math.min(1, (d.v1[0] * d.v2[0] + d.v1[1] * d.v2[1]) / (L1 * L2)))) * 180 / Math.PI;
+      textoRico(ctx, [['ángulo entre las velocidades después: ' + numero(ang, 1) + '°', false]], w / 2, h - 10, 12, COL.suave, 'center', true);
+    }
+  }
+
+  window.ChoquesEscena = { CAR, FUERZA, PCOL, dibujarEscena, dibujarBarras, dibujarTriangulo };
 })();

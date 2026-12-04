@@ -242,6 +242,8 @@
 
   /* ---------- Interfaz principal ---------- */
   function simular(o) {
+    if (o && o.montaje === 'arena') return arena(o);
+    if (o && o.montaje === 'mesa') return mesa(o);
     const c = config(o);
     let sol;
     if (c.rozamiento) sol = integrar(c, true);
@@ -297,7 +299,86 @@
     };
   }
 
-  const api = { G, L_CARRO, B_PAR, D_CONTACTO, PISTA, X_TOPE, X_MIN, X_MAX, RIGIDEZ, K_EMBOLO, MU_ROZ, T_PASADOR, T_MAX, H,
+
+  /* ---------- Masa variable: arena que cae verticalmente en el carrito (1.3.11) ----------
+     La arena llega sin velocidad horizontal: la cantidad de movimiento horizontal de carrito + arena no cambia.
+     m(t) = m0 + R (t − t0)  ·  libre: v = m0 u / m, x = x0' + (m0 u / R) ln(m / m0)
+     «mantener»: una mano tira con un dinamómetro para que v = u; hace falta F = R u (= Δp/Δt de la arena). */
+  const ARENA = { x0: 0.30, t0: 0.30, mMax: 1.5 };     // posición inicial, comienzo de la lluvia, arena máxima (kg)
+  function arena(o) {
+    const c = Object.assign({ mA: 0.5, uA: 0.6, R: 0.25, mantener: false }, o || {});
+    c.montaje = 'arena';
+    const m0 = c.mA, u = c.uA, R = c.R, t0 = ARENA.t0, tLleno = t0 + ARENA.mMax / R;
+    const xIni = ARENA.x0 + u * t0;
+    function base(t) {
+      if (t <= t0) return { x: ARENA.x0 + u * t, v: u, m: m0, F: 0 };
+      const ta = Math.min(t, tLleno), m = m0 + R * (ta - t0);
+      let x, v;
+      if (c.mantener) { v = u; x = xIni + u * (ta - t0); }
+      else { v = m0 * u / m; x = xIni + (m0 * u / R) * Math.log(m / m0); }
+      const F = c.mantener && t < tLleno ? R * u : 0;
+      if (t > tLleno) x += v * (t - tLleno);
+      return { x, v, m, F };
+    }
+    // fin: llega al extremo del riel, se llena la caja (y 1 s más) o T_MAX
+    let tFin = Math.min(T_MAX, tLleno + 1);
+    const fuera = (t) => base(t).x > X_MAX;
+    if (fuera(tFin)) { let lo = 0, hi = tFin; for (let i = 0; i < 60; i++) { const mm = (lo + hi) / 2; if (fuera(mm)) hi = mm; else lo = mm; } tFin = lo; }
+    function estado(t) {
+      const b = base(t), pA = b.m * b.v, EkA = 0.5 * b.m * b.v * b.v;
+      return { t, xA: b.x, vA: b.v, xB: null, vB: 0, F: b.F, d: 0, fase: t <= t0 ? 'antes' : t < tLleno ? 'arena' : 'llena', pA, pB: 0, p: pA,
+        EkA, EkB: 0, Ek: EkA, m: b.m, arena: b.m - m0, JA: pA - m0 * u, JB: 0 };
+    }
+    const sol = { cfg: c, estado, t1: t0, t2: Math.min(tLleno, tFin), tFin, Fmax: c.mantener ? R * u : 0, duracion: 0, tLleno };
+    sol.antes = estado(0); sol.despues = estado(tFin); sol.tipoResultado = 'masa variable';
+    return sol;
+  }
+
+  /* ---------- NS · Mesa de aire: dos discos lisos en dos dimensiones ----------
+     Disco 1 llega con velocidad (u1, 0) por la recta y = b (b = parámetro de impacto); el disco 2 está quieto en (X2, 0).
+     Discos lisos: el impulso va por la línea que une los centros en el contacto (n). La componente de la velocidad
+     perpendicular a n no cambia; la componente según n sigue las fórmulas del choque frontal con restitución e.
+     El contacto dura muy poco frente al recorrido (como en el riel con parachoques rígido) y se trata como instantáneo. */
+  const MESA = { ancho: 1.2, alto: 0.6, r: 0.05, x1: 0.15, x2: 0.6 };
+  function mesa(o) {
+    const c = Object.assign({ mA: 0.5, mB: 0.5, uA: 0.6, b: 0.05, e: 1 }, o || {});
+    c.montaje = 'mesa';
+    const m1 = c.mA, m2 = c.mB, M = m1 + m2, r = MESA.r, u1 = c.uA, b = c.b;
+    const choca = u1 > 0 && Math.abs(b) < 2 * r;
+    let t1 = null, n = null, v1 = [u1, 0], v2 = [0, 0], c1 = null;
+    if (choca) {
+      const x1c = MESA.x2 - Math.sqrt(4 * r * r - b * b);
+      t1 = (x1c - MESA.x1) / u1;
+      n = [(MESA.x2 - x1c) / (2 * r), (0 - b) / (2 * r)];
+      const u1n = u1 * n[0];
+      const v1n = (m1 - c.e * m2) / M * u1n, v2n = m1 * (1 + c.e) / M * u1n;
+      v1 = [u1 - u1n * n[0] + v1n * n[0], 0 - u1n * n[1] + v1n * n[1]];
+      v2 = [v2n * n[0], v2n * n[1]];
+      c1 = [x1c, b];
+    }
+    function estado(t) {
+      let p1, p2, w1, w2;
+      if (!choca || t <= t1) { p1 = [MESA.x1 + u1 * t, b]; w1 = [u1, 0]; p2 = [MESA.x2, 0]; w2 = [0, 0]; }
+      else { const d = t - t1; p1 = [c1[0] + v1[0] * d, c1[1] + v1[1] * d]; w1 = v1; p2 = [MESA.x2 + v2[0] * d, v2[1] * d]; w2 = v2; }
+      const P1 = [m1 * w1[0], m1 * w1[1]], P2 = [m2 * w2[0], m2 * w2[1]];
+      const Ek1 = 0.5 * m1 * (w1[0] ** 2 + w1[1] ** 2), Ek2 = 0.5 * m2 * (w2[0] ** 2 + w2[1] ** 2);
+      return { t, x1: p1, x2: p2, v1: w1, v2: w2, P1, P2, P: [P1[0] + P2[0], P1[1] + P2[1]], Ek1, Ek2, Ek: Ek1 + Ek2,
+        fase: !choca || t <= t1 ? 'antes' : 'despues', F: 0, d: 0,
+        // equivalentes 1D (para tablas comunes): componente x
+        xA: p1[0], vA: w1[0], xB: p2[0], vB: w2[0], pA: P1[0], pB: P2[0], p: P1[0] + P2[0], EkA: Ek1, EkB: Ek2 };
+    }
+    // fin: un disco sale de la mesa (más 0) o 1,5 s después del choque o 6 s
+    const fuera = (t) => { const e = estado(t); return [e.x1, e.x2].some(q => q[0] < r || q[0] > MESA.ancho - r || Math.abs(q[1]) > MESA.alto / 2 - r); };
+    let tFin = choca ? Math.min(6, t1 + 1.5) : Math.min(6, (MESA.ancho - r - MESA.x1) / Math.max(u1, 1e-9));
+    for (let t = 0.005; t <= tFin; t += 0.005) if (fuera(t)) { let lo = t - 0.005, hi = t; for (let i = 0; i < 50; i++) { const mm = (lo + hi) / 2; if (fuera(mm)) hi = mm; else lo = mm; } tFin = lo; break; }
+    const sol = { cfg: c, estado, t1, t2: t1, tFin, n, duracion: 0, Fmax: 0 };
+    sol.antes = estado(0); sol.despues = choca && t1 < tFin ? estado(tFin) : null;
+    sol.tipoResultado = !choca ? 'sin choque' : c.e >= 1 ? 'elástico' : 'inelástico';
+    if (choca && t1 >= tFin) { sol.t1 = sol.t2 = null; sol.tipoResultado = 'sin choque'; }
+    return sol;
+  }
+
+  const api = { G, L_CARRO, ARENA, MESA, arena, mesa, B_PAR, D_CONTACTO, PISTA, X_TOPE, X_MIN, X_MAX, RIGIDEZ, K_EMBOLO, MU_ROZ, T_PASADOR, T_MAX, H,
     config, exacta, integrar, simular, teorico };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else raiz.Choques = api;

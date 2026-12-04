@@ -465,3 +465,7 @@ input[type="range"] { accent-color: var(--azul); height: 24px; margin: 0; cursor
   .choques .col-principal .escena-caja canvas { height: 250px; }
 }
 .choques-niveles, #niveles .escenas { display: inline-flex; gap: 6px; flex-wrap: wrap; margin: 0; }
+.guia-aviso { margin: 6px 0 0; padding: 3px 8px; border-radius: 8px; background: #EFECF6; color: #5B4B8A; font-size: 13px; font-weight: 700; }
+.reproduccion.bloqueada #btnPlay { opacity: .5; }
+#niveles .nivel b .etiqueta-ns, #escenas .etiqueta-ns { margin-right: 2px; }
+#niveles .nivel { padding: 4px 11px; font-size: 15px; }

@@ -116,7 +116,7 @@ for (let n = 0; n < 150; n++) {
     ok(Math.abs(a.xA - b.xA) < 2e-4 && Math.abs(a.vA - b.vA) < 3e-3, `${nom}: integrador A en t=${t.toFixed(4)}: ${b.xA}, ${b.vA} vs ${a.xA}, ${a.vA}`);
     if (c.montaje !== 'tope') ok(Math.abs(a.xB - b.xB) < 2e-4 && Math.abs(a.vB - b.vB) < 3e-3, `${nom}: integrador B en t=${t.toFixed(4)}`);
   }
-  if (ex.t1 !== null && ex.t1 < tf) ok(Math.abs(nu.Fmax - ex.Fmax) <= 0.01 * ex.Fmax + 1e-6, `${nom}: Fmáx integrador ${nu.Fmax} vs ${ex.Fmax}`);
+  if (ex.t1 !== null && ex.t2 < tf) ok(Math.abs(nu.Fmax - ex.Fmax) <= 0.01 * ex.Fmax + 1e-6, `${nom}: Fmáx integrador ${nu.Fmax} vs ${ex.Fmax}`);
 }
 
 // ---------- 4. Con rozamiento ----------
@@ -151,6 +151,57 @@ for (let n = 0; n < 150; n++) {
   ok(cerca(f.EkB / f.EkA, 2, 1e-9), 'explosión: cociente de Ek ≠ mA/mB');
   ok(cerca(f.vA / f.vB, -0.5, 1e-9), 'explosión: cociente de velocidades');
 }
+
+
+// ---------- 6. Arena que cae en el carrito (masa variable) ----------
+for (let n = 0; n < 2000; n++) {
+  const o = { montaje: 'arena', mA: azar(0.25, 2, 0.25), uA: azar(0.1, 1, 0.05), R: azar(0.1, 0.5, 0.05), mantener: Math.random() < 0.5 }, s = C.simular(o), nom = JSON.stringify(o);
+  const p0 = o.mA * o.uA;
+  for (let k = 0; k <= 40; k++) {
+    const t = s.tFin * k / 40, e = s.estado(t);
+    ok(e.xA <= C.X_MAX + 1e-9, `${nom}: sale del riel`);
+    ok(e.arena >= -1e-12 && e.arena <= C.ARENA.mMax + 1e-9, `${nom}: arena fuera de rango`);
+    if (!o.mantener) ok(cerca(e.p, p0, 1e-12), `${nom}: sin fuerza horizontal la p de carrito + arena cambia (${e.p} ≠ ${p0})`);
+    else {
+      ok(cerca(e.vA, o.uA, 1e-12), `${nom}: con la mano, v no es constante`);
+      // F = dp/dt (derivada numérica) mientras cae arena
+      if (t > C.ARENA.t0 + 1e-3 && t < s.tLleno - 1e-3) {
+        const h = 1e-5, dp = (s.estado(t + h).p - s.estado(t - h).p) / (2 * h);
+        ok(cerca(dp, e.F, 1e-6) && cerca(e.F, o.R * o.uA, 1e-12), `${nom}: F ≠ dp/dt = Ru`);
+      }
+    }
+    // v = dx/dt
+    if (t > 1e-3 && t < s.tFin - 1e-3) { const h = 1e-6, vx = (s.estado(t + h).xA - s.estado(t - h).xA) / (2 * h); ok(cerca(vx, e.vA, 1e-5), `${nom}: v ≠ dx/dt`); }
+  }
+  const t = C.ARENA.t0 + 1, e = s.estado(t);
+  if (t < s.tLleno && t < s.tFin && !o.mantener) ok(cerca(e.vA, o.mA * o.uA / (o.mA + o.R), 1e-12), `${nom}: v tras 1 s de arena`);
+}
+
+// ---------- 7. NS · Mesa de aire en 2D ----------
+let con2D = 0;
+for (let n = 0; n < 5000; n++) {
+  const o = { montaje: 'mesa', mA: azar(0.25, 2, 0.25), mB: azar(0.25, 2, 0.25), uA: azar(0.1, 1, 0.05), b: azar(-0.095, 0.095, 0.005), e: Math.random() < 0.5 ? 1 : azar(0.1, 0.9, 0.1) };
+  const s = C.simular(o), nom = JSON.stringify(o);
+  const a = s.estado(0);
+  for (let k = 0; k <= 30; k++) {
+    const e = s.estado(s.tFin * k / 30);
+    ok(cerca(e.P[0], a.P[0], 1e-12) && Math.abs(e.P[1] - a.P[1]) < 1e-12, `${nom}: p no se conserva por componentes`);
+    const dx = e.x2[0] - e.x1[0], dy = e.x2[1] - e.x1[1];
+    ok(Math.hypot(dx, dy) >= 2 * C.MESA.r - 1e-9, `${nom}: los discos se atraviesan`);
+  }
+  if (s.t1 === null) continue;
+  con2D++;
+  const f = s.estado(s.tFin), nrm = s.n;
+  // componente tangencial sin cambios; normal con restitución e; disco 2 sale según n
+  const t1 = [-nrm[1], nrm[0]], dot = (u, v) => u[0] * v[0] + u[1] * v[1];
+  ok(Math.abs(dot(f.v1, t1) - dot([o.uA, 0], t1)) < 1e-12, `${nom}: cambia la componente tangencial de 1`);
+  ok(Math.abs(dot(f.v2, t1)) < 1e-12, `${nom}: el disco 2 no sale por la línea de los centros`);
+  ok(cerca(dot(f.v2, nrm) - dot(f.v1, nrm), o.e * dot([o.uA, 0], nrm), 1e-12), `${nom}: restitución normal ≠ e`);
+  if (o.e === 1) ok(cerca(f.Ek, a.Ek, 1e-12), `${nom}: elástico en 2D pierde Ek`); else ok(f.Ek < a.Ek, `${nom}: inelástico gana Ek`);
+  if (o.e === 1 && o.mA === o.mB && Math.abs(o.b) > 1e-6) ok(Math.abs(dot(f.v1, f.v2)) < 1e-12, `${nom}: masas iguales y elástico no salen a 90°`);
+  if (o.e < 1 && o.mA === o.mB && Math.abs(o.b) > 1e-6 && dot(f.v1, f.v1) > 1e-12) ok(dot(f.v1, f.v2) > 0, `${nom}: inelástico con masas iguales debería formar menos de 90°`);
+}
+ok(con2D > 2000, `pocos choques en 2D (${con2D})`);
 
 console.log(`${comprobaciones} comprobaciones, ${fallos} fallos (${conChoque} choques de dos carritos)`);
 process.exit(fallos ? 1 : 0);

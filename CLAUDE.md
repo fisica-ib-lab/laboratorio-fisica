@@ -221,8 +221,25 @@ lenta en el choque (el contacto dura ≈ 2,5 s en pantalla). Lateral: tabla A | 
 choque / ahora» de p y Ek. Construir y Practicar figuran como «próximamente».
 
 **Hecho: etapa 1 (3 dic 2026) — motor físico + Laboratorio libre**, pendiente de revisión del profesor.
-Faltan: etapa 2 Explorar (7 niveles con preguntas guiadas; nivel 6 masa variable, nivel 7 NS en 2D con mesa de aire),
-etapa 3 Construir (4 retos), etapa 4 Practicar (20 tipos) — ver el doc del plan.
+**Hecho: etapa 2 (3 dic 2026) — Explorar por niveles**, pendiente de revisión del profesor.
+Montajes nuevos en `comun/choques.js`: «arena» (masa variable exacta: arena que cae en vertical a ritmo R en una caja,
+hasta 1,5 kg; libre ⇒ p horizontal constante, v = m₀u/m; «mano» ⇒ v = u y F = Ru; empieza a caer en t = 0,30 s) y
+«mesa» (NS: mesa de aire 1,2 × 0,6 m vista desde arriba, discos lisos de r = 5 cm, parámetro de impacto b, choque
+instantáneo con impulso por la línea de los centros y restitución e). Escena de cada uno en `escena.js`
+(`dibujarMesa`, `dibujarTriangulo`: triángulo de cantidades de movimiento). En la mesa, las gráficas son px–t, py–t y el triángulo;
+en la arena, v–t, m–t y p–t. Selector de montaje en el laboratorio libre: dos carritos, tope, arena, [NS] mesa de aire.
+`niveles.js` (sin pantalla): 7 niveles, 39 preguntas — 1 p y rebote (1.3.11), 2 Impulso (1.3.12; tres rigideces
+superpuestas en la F–t, fuerza media, airbag, Fmáx/Fmedia = π/2), 3 Quedan unidos (1.3.13; tercera ley, Δv del ligero),
+4 Energía (1.3.14; intercambio de velocidades, rebote del ligero, «Muestre que es elástico», energía en los resortes),
+5 Explosiones (p total 0, vA a partir de vB, cociente de Ek = mA/mB, centro de masa quieto), 6 Sistemas (rozamiento:
+p baja salvo en el contacto; tope = fuerza externa; arena), 7 [NS] En 2D (py total 0, 90° con masas iguales y elástico,
+p_Ay = −p_By, triángulo, < 90° si es inelástico). Claves: «predecir» bloquea Empezar, la barra y las curvas fantasma (y
+pone ejes simétricos) hasta responder; «oculta»: 'despues', 'despuesA', 'impulso', 'fuerza' → «?» en tabla, píldoras,
+barras «ahora» y curvas cortadas en t1. Corrección: ±2 % (`tol`, `tolAbs`), `errores` con pista propia, signo y unidades.
+Verificación: `node pruebas/verificar-niveles-choques.js` (estructura; cada respuesta numérica = lo que mide la
+simulación con los valores de la situación y con ~120 variaciones; lo que afirma cada pregunta de opción; 0 fallos) y
+`pruebas/verificar-choques.js` con arena y mesa (≈3,3 millones de comprobaciones; 0 fallos).
+Faltan: etapa 3 Construir (4 retos), etapa 4 Practicar (20 tipos) — ver el doc del plan.
 
 ## Preguntas guiadas en Explorar de A.1 (20 nov 2026) — pendientes de revisión del profesor
 

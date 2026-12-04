@@ -6,9 +6,9 @@
 <link rel="icon" type="image/png" href="../../favicon.png?v=1">
 <title>Choques, impulso y cantidad de movimiento · A.2</title>
 <meta name="description" content="Simulación de choques entre carritos de laboratorio: cantidad de movimiento, impulso y gráficas fuerza–tiempo, choques elásticos e inelásticos, explosiones y energía cinética.">
-<link rel="stylesheet" href="../../comun/estilo.css?v=202612032252">
-<script src="../../comun/docentes.js?v=202612032252"></script>
-<link rel="stylesheet" href="sim.css?v=202612032252">
+<link rel="stylesheet" href="../../comun/estilo.css?v=202612032321">
+<script src="../../comun/docentes.js?v=202612032321"></script>
+<link rel="stylesheet" href="sim.css?v=202612032321">
 </head>
 <body>
 <header class="barra">
@@ -32,12 +32,12 @@
 
 <!-- ============ EXPLORAR ============ -->
 <section class="panel" id="panel-visor" role="tabpanel" aria-labelledby="tab-explorar">
-  <div class="niveles" id="niveles" role="group" aria-label="Montaje">
-    <span class="escenas" id="escenas">
-      <button class="nivel activo" data-montaje="dos" aria-pressed="true">Dos carritos</button>
-      <button class="nivel" data-montaje="tope" aria-pressed="false">Rebote contra el tope</button>
-    </span>
-    <button class="nivel libre activo" aria-pressed="true" tabindex="-1">Laboratorio libre</button>
+  <div class="niveles" id="niveles" role="group" aria-label="Niveles"></div>
+  <div class="escenas" id="escenas" role="group" aria-label="Montaje" hidden>
+    <button class="nivel activo" data-montaje="dos" aria-pressed="true">Dos carritos</button>
+    <button class="nivel" data-montaje="tope" aria-pressed="false">Rebote contra el tope</button>
+    <button class="nivel" data-montaje="arena" aria-pressed="false">Arena que cae</button>
+    <button class="nivel" data-montaje="mesa" aria-pressed="false"><span class="etiqueta-ns">NS</span> Mesa de aire (2D)</button>
   </div>
 
   <div class="taller fuerzas choques">
@@ -76,9 +76,9 @@
           <div class="grafica"><canvas id="gExtra" aria-label="Gráfica cantidad de movimiento–tiempo o energía cinética–tiempo"></canvas></div>
         </div>
         <div class="pie-graficas">
-          <label class="casilla"><input type="checkbox" id="chkArea"> <span>Área bajo la <span class="var">F</span>–<span class="var">t</span> (impulso)</span></label>
-          <label class="casilla"><input type="checkbox" id="chkMedia"> Fuerza media</label>
-          <span class="selector-graf" role="group" aria-label="Tercera gráfica">
+          <label class="casilla" id="grupoArea"><input type="checkbox" id="chkArea"> <span>Área bajo la <span class="var">F</span>–<span class="var">t</span> (impulso)</span></label>
+          <label class="casilla" id="grupoMedia"><input type="checkbox" id="chkMedia"> Fuerza media</label>
+          <span class="selector-graf" id="selectorGraf" role="group" aria-label="Tercera gráfica">
             <button class="boton mini activo" data-graf="p" aria-pressed="true"><span><span class="var">p</span>–<span class="var">t</span></span></button>
             <button class="boton mini" data-graf="Ek" aria-pressed="false"><span><span class="var">E</span><sub>k</sub>–<span class="var">t</span></span></button>
           </span>
@@ -87,6 +87,21 @@
     </div>
 
     <aside class="lateral">
+      <div class="caja guia" id="guia" hidden aria-live="polite">
+        <div class="guia-cab">
+          <span class="guia-num" id="guiaNum"></span>
+          <span class="guia-puntos" id="guiaPuntos"></span>
+        </div>
+        <div class="guia-sit"><span id="guiaSit"></span> <button class="boton mini" id="guiaReiniciar" title="Volver a los valores de esta situación">Reiniciar</button></div>
+        <div class="guia-texto" id="guiaTexto"></div>
+        <div class="guia-resp" id="guiaResp"></div>
+        <div class="correccion" id="guiaCorr" hidden></div>
+        <div class="guia-nav">
+          <button class="boton mini" id="guiaAnt">← Anterior</button>
+          <button class="boton mini" id="guiaSig">Siguiente →</button>
+        </div>
+      </div>
+
       <details class="caja ajustes" id="ajustes" open>
         <summary><h2>Prepara el experimento</h2></summary>
         <div id="controles"></div>
@@ -103,7 +118,7 @@
         <h2>Lecturas en este instante</h2>
         <p class="estado-roz" id="estadoChoque"></p>
         <table id="tablaLecturas" class="tabla-ab"></table>
-        <h2 class="sub-h">Antes del choque y ahora</h2>
+        <h2 class="sub-h" id="titBarras">Antes del choque y ahora</h2>
         <div class="barras-caja"><canvas id="gBarras" aria-label="Barras de cantidad de movimiento y energía cinética antes del choque y ahora"></canvas></div>
         <p class="nota" id="notaChoque"></p>
       </div>
@@ -113,10 +128,11 @@
 
 <footer class="pie">Física · Programa del Diploma · Laboratorio de Física IB</footer>
 
-<script src="../../comun/cinematica.js?v=202612032252"></script>
-<script src="../../comun/choques.js?v=202612032252"></script>
-<script src="../../comun/graficas.js?v=202612032252"></script>
-<script src="escena.js?v=202612032252"></script>
-<script src="sim.js?v=202612032252"></script>
+<script src="../../comun/cinematica.js?v=202612032321"></script>
+<script src="../../comun/choques.js?v=202612032321"></script>
+<script src="../../comun/graficas.js?v=202612032321"></script>
+<script src="niveles.js?v=202612032321"></script>
+<script src="escena.js?v=202612032321"></script>
+<script src="sim.js?v=202612032321"></script>
 </body>
 </html>
