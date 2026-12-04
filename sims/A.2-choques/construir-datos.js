@@ -35,7 +35,7 @@
     return { vA: f.vA, vB: f.vB };
   }
   const tipoTexto = (it) => it.tipo === 'elastico' ? 'El choque es <b>elástico</b> (parachoques de resorte).' : it.tipo === 'unidos' ? 'Los parachoques tienen <b>velcro</b>: quedan unidos.'
-    : it.tipo === 'inelastico' ? `Parachoques de goma: se separan con el <b>${it.rebote} %</b> de la rapidez con que se acercaban.` : `Los carritos están en reposo con un <b>émbolo</b> comprimido entre ellos que libera ${n2(it.E)} J.`;
+    : it.tipo === 'inelastico' ? `Parachoques de goma: se separan con el <b>${it.rebote} %</b> de la rapidez con que se acercaban.` : `Entre ellos hay un <b>émbolo</b> comprimido que, al quitar el pasador, libera ${n2(it.E)} J.`;
   function texto1(it) {
     const ant = it.tipo === 'explosion' ? `A (${n2(it.mA)} kg) y B (${n2(it.mB)} kg) están en reposo.`
       : `A (${n2(it.mA)} kg) va a ${n2(it.uA)} m s⁻¹ y B (${n2(it.mB)} kg) ${it.uB === 0 ? 'está en reposo' : `va a ${n2(it.uB)} m s⁻¹`}.`;
