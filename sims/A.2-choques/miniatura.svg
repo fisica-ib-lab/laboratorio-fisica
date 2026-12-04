@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" font-family="Calibri, Carlito, Arial, sans-serif">
+  <rect width="320" height="200" fill="#FFFFFF"/>
+  <!-- riel de aluminio sobre la mesa -->
+  <rect x="0" y="94" width="320" height="3" fill="#EFE8DC"/>
+  <rect x="0" y="97" width="320" height="5" fill="#D3AC84"/>
+  <path d="M20,88 h12 l3,6 h-18 z M150,88 h12 l3,6 h-18 z M284,88 h12 l3,6 h-18 z" fill="#5A6B7D" stroke="#1F2A36" stroke-width="1.2"/>
+  <rect x="8" y="77" width="304" height="11" fill="#E4E9EF" stroke="#1F2A36" stroke-width="1.2"/>
+  <rect x="8" y="77" width="304" height="3" fill="#F6F8FA"/>
+  <!-- carrito A -->
+  <g stroke="#1F2A36">
+    <circle cx="92" cy="70.5" r="6.5" fill="#1F2A36"/><circle cx="92" cy="70.5" r="3.4" fill="#C9D3DF" stroke="none"/>
+    <circle cx="124" cy="70.5" r="6.5" fill="#1F2A36"/><circle cx="124" cy="70.5" r="3.4" fill="#C9D3DF" stroke="none"/>
+    <rect x="80" y="49" width="56" height="20" rx="4" fill="#B5CFEC" stroke-width="1.5"/>
+    <rect x="81" y="49.8" width="54" height="4.5" fill="#2E74B5" stroke="none"/>
+    <rect x="94" y="41" width="28" height="4" fill="#B8C3CF" stroke-width="0.9"/><rect x="94" y="45" width="28" height="4" fill="#9AA6B4" stroke-width="0.9"/>
+    <rect x="136" y="52" width="8" height="13" rx="2" fill="#2F3E4E" stroke-width="1.2"/>
+    <polyline points="144,59 146,55 148,63 150,55 152,63 154,59" fill="none" stroke="#5A6B7D" stroke-width="1.3"/>
+    <rect x="154" y="54" width="3" height="10" fill="#8A97A6" stroke-width="1.2"/>
+  </g>
+  <text x="108" y="63" font-size="12" font-weight="700" fill="#1F4D78" text-anchor="middle">A</text>
+  <!-- carrito B -->
+  <g stroke="#1F2A36">
+    <circle cx="183" cy="70.5" r="6.5" fill="#1F2A36"/><circle cx="183" cy="70.5" r="3.4" fill="#C9D3DF" stroke="none"/>
+    <circle cx="215" cy="70.5" r="6.5" fill="#1F2A36"/><circle cx="215" cy="70.5" r="3.4" fill="#C9D3DF" stroke="none"/>
+    <rect x="171" y="49" width="56" height="20" rx="4" fill="#B5CFEC" stroke-width="1.5"/>
+    <rect x="172" y="49.8" width="54" height="4.5" fill="#B06A00" stroke="none"/>
+    <rect x="163" y="52" width="8" height="13" rx="2" fill="#2F3E4E" stroke-width="1.2"/>
+    <polyline points="163,59 161,55 159,63 157,59" fill="none" stroke="#5A6B7D" stroke-width="1.3"/>
+  </g>
+  <text x="199" y="63" font-size="12" font-weight="700" fill="#1F4D78" text-anchor="middle">B</text>
+  <!-- fuerzas de contacto: iguales y opuestas -->
+  <line x1="78" y1="59" x2="52" y2="59" stroke="#B5367A" stroke-width="3.5"/><polygon points="42,59 53,53.5 53,64.5" fill="#B5367A"/>
+  <line x1="229" y1="59" x2="255" y2="59" stroke="#B5367A" stroke-width="3.5"/><polygon points="265,59 254,53.5 254,64.5" fill="#B5367A"/>
+  <text x="40" y="44" font-size="14" font-weight="700" fill="#B5367A" font-style="italic">F</text>
+  <text x="258" y="44" font-size="14" font-weight="700" fill="#B5367A" font-style="italic">F</text>
+  <!-- gráfica F–t: dos pulsos simétricos con el área sombreada -->
+  <line x1="40" y1="112" x2="40" y2="194" stroke="#1F2A36" stroke-width="1.5"/>
+  <line x1="38" y1="153" x2="300" y2="153" stroke="#1F2A36" stroke-width="1.5"/><polygon points="306,153 296,149 296,157" fill="#1F2A36"/>
+  <path d="M110,153 C130,118 170,118 190,153 Z" fill="#B06A00" fill-opacity="0.25"/>
+  <path d="M110,153 C130,188 170,188 190,153 Z" fill="#2E74B5" fill-opacity="0.25"/>
+  <path d="M48,153 H110 C130,118 170,118 190,153 H292" fill="none" stroke="#B06A00" stroke-width="3"/>
+  <path d="M48,153 H110 C130,188 170,188 190,153 H292" fill="none" stroke="#2E74B5" stroke-width="3" stroke-dasharray="7 4"/>
+  <text x="46" y="122" font-size="13" font-weight="700" fill="#B5367A"><tspan font-style="italic">F</tspan> / N</text>
+  <text x="300" y="146" font-size="13" font-weight="700" fill="#1F2A36" text-anchor="end"><tspan font-style="italic">t</tspan> / s</text>
+  <text x="150" y="140" font-size="12" font-weight="700" fill="#B06A00" text-anchor="middle"><tspan font-style="italic">J</tspan> = Δ<tspan font-style="italic">p</tspan></text>
+</svg>

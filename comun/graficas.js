@@ -95,15 +95,16 @@
   const MARGEN = { izq: 50, der: 34, arr: 22, aba: 26 };
   const MARGEN_MINI = { izq: 34, der: 14, arr: 18, aba: 20 };
 
-  // Eje horizontal genérico: [0, hMax] (tiempo o distancia)
-  function geometria(w, h, eje, hMax, mini, extraArr) {
+  // Eje horizontal genérico: [hMin, hMax] (tiempo o distancia; hMin = 0 si no se da)
+  function geometria(w, h, eje, hMax, mini, extraArr, hMin) {
     const M = mini ? MARGEN_MINI : MARGEN;
     const x0 = M.izq, x1 = w - M.der, y0 = M.arr + (extraArr || 0), y1 = h - M.aba;
+    const h0 = hMin || 0, rango = hMax - h0;
     return {
       x0, x1, y0, y1,
-      X: (t) => x0 + (t / hMax) * (x1 - x0),
+      X: (t) => x0 + ((t - h0) / rango) * (x1 - x0),
       Y: (val) => y1 - (val - eje.min) / (eje.max - eje.min) * (y1 - y0),
-      T: (x) => Math.min(hMax, Math.max(0, (x - x0) / (x1 - x0) * hMax)),
+      T: (x) => Math.min(hMax, Math.max(h0, h0 + (x - x0) / (x1 - x0) * rango)),
       V: (y) => eje.min + (y1 - y) / (y1 - y0) * (eje.max - eje.min)
     };
   }
@@ -117,7 +118,8 @@
     const { ctx, w, h } = prepararLienzo(cv);
     if (w < 20 || h < 20) return null;
     const eje = o.eje, hMax = o.hMax, mini = !!o.mini;
-    const G = geometria(w, h, eje, hMax, mini, o.extraArr);
+    const h0 = o.hMin || 0;
+    const G = geometria(w, h, eje, hMax, mini, o.extraArr, h0);
     const tam = mini ? 11 : 13;
     const color = o.color || COL.tinta;
     const pasoH = o.pasoH || { mayor: 1, menor: 0.5 };
@@ -127,19 +129,19 @@
     const lineaH = (y, c) => { ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(G.x0, G.Y(y)); ctx.lineTo(G.x1, G.Y(y)); ctx.stroke(); };
     const pasos = (paso, min, max) => { const r = []; for (let i = Math.ceil(min / paso - 1e-9); i * paso <= max + 1e-9; i++) r.push(i * paso); return r; };
     if (!mini) {
-      pasos(pasoH.menor, 0, hMax).forEach(t => lineaV(t, COL.rejMenor));
+      pasos(pasoH.menor, h0, hMax).forEach(t => lineaV(t, COL.rejMenor));
       pasos(eje.menor, eje.min, eje.max).forEach(y => lineaH(y, COL.rejMenor));
     }
-    pasos(pasoH.mayor, 0, hMax).forEach(t => lineaV(t, COL.rejMayor));
+    pasos(pasoH.mayor, h0, hMax).forEach(t => lineaV(t, COL.rejMayor));
     pasos(mini ? eje.menor : eje.mayor, eje.min, eje.max).forEach(y => lineaH(y, COL.rejMayor));
 
     // Números
     ctx.font = `${tam}px ${LETRA}`; ctx.fillStyle = COL.suave; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     pasos(eje.mayor, eje.min, eje.max).forEach(y => ctx.fillText(fmt(y), G.x0 - (mini ? 4 : 7), G.Y(y)));
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const px = (G.x1 - G.x0) / hMax * pasoH.mayor;
+    const px = (G.x1 - G.x0) / (hMax - h0) * pasoH.mayor;
     const salto = px < 15 ? 4 : px < 26 ? 2 : 1;
-    pasos(pasoH.mayor * salto, 0, hMax).forEach(t => ctx.fillText(fmt(t), G.X(t), G.y1 + (mini ? 3 : 6)));
+    pasos(pasoH.mayor * salto, h0, hMax).forEach(t => ctx.fillText(o.fmtH ? o.fmtH(t) : fmt(t), G.X(t), G.y1 + (mini ? 3 : 6)));
 
     // Ejes: vertical en el origen y horizontal en el cero (o abajo si el cero no está en el rango)
     const yCero = eje.min <= 0 && eje.max >= 0 ? G.Y(0) : G.y1;

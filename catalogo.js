@@ -76,6 +76,15 @@ window.CATALOGO = {
       ruta: "sims/A.2-fuerzas/",
       miniatura: "sims/A.2-fuerzas/miniatura.svg",
       palabras: "fuerzas leyes de newton segunda ley primera ley diagrama de cuerpo libre peso normal rozamiento estático dinámico coeficiente tensión fuerza elástica hooke dinamómetro empuje arrastre viscoso stokes velocidad terminal plano inclinado ascensor balanza atwood polea equilibrio dinámica"
+    },
+    {
+      subtema: "A.2",
+      titulo: "Choques, impulso y cantidad de movimiento",
+      descripcion: "Dos carritos en un riel con sensores de fuerza: choques elásticos, inelásticos, con velcro y explosiones; rebote contra un tope. Gráficas fuerza–tiempo con el impulso como área, cantidad de movimiento total que se conserva y energía cinética antes y después.",
+      ficha: "A.2 · Ficha 1.3.11–1.3.14",
+      ruta: "sims/A.2-choques/",
+      miniatura: "sims/A.2-choques/miniatura.svg",
+      palabras: "choques colisiones cantidad de movimiento momento lineal impulso fuerza tiempo área conservación elástico inelástico explosión retroceso energía cinética rebote fuerza media airbag tercera ley carritos riel"
     }
   ],
 

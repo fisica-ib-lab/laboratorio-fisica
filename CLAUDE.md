@@ -190,6 +190,40 @@ coincide con lo que mide la simulación). Las dos con 0 fallos antes de publicar
   el modelo con los mismos datos; 0 fallos).
 **Simulación A.2 completa (etapas 1–4)**, pendiente de revisión del profesor.
 
+## Quinta simulación: «Choques, impulso y cantidad de movimiento» (A.2) — `sims/A.2-choques/`
+
+Plan detallado en el doc «Simulación 4 · Choques e impulso (A.2) — descripción detallada» (claude.ai, 3 dic 2026); el profesor
+dijo «sigue» sin marcar las decisiones, así que se tomaron las propuestas: modelo con coeficiente de restitución (al alumno no se
+le nombra *e*: «Qué tan bien rebota», en %), rozamiento como casilla opcional, nombre «Choques, impulso y cantidad de movimiento»,
+tarjeta «A.2 · Ficha 1.3.11–1.3.14». Ficha A.2: 1.3.11 (p, F = Δp/Δt, masa variable), 1.3.12 (impulso, F–t), 1.3.13
+(conservación, explosiones; recuadro NS en 2D), 1.3.14 (energía en colisiones).
+
+Física: `comun/choques.js` (sin pantalla). Riel de 0 a 2,00 m; carrito de 0,16 m con parachoques de 0,05 m (sensor de fuerza
+incluido) en el lado que choca; masa 0,25–2,00 kg (carrito vacío 0,25 kg + pesas de 0,25 kg que se ven); velocidades −1 a +1 m s⁻¹.
+Contacto bilineal exacto: compresión F = kδ, recuperación F = (k/e²)(δ − δres) ⇒ rapidez relativa final = e × inicial, F continua.
+Rigidez (dos parachoques en serie): blando 500, medio 2000, rígido 10 000 N m⁻¹ (δmáx ≤ 0,10 m = los dos parachoques en todo el rango).
+Velcro: se enganchan en δmáx. Explosión: émbolo k = 1500 N m⁻¹ comprimido √(2E/k) en A, placa rígida en B; pasador fuera en
+t = 0,40 s; desde el reposo, en el centro del riel. Tope (montaje «Rebote contra el tope»): cara del sensor en x = 1,92 m, con
+parachoques propio; solo elástico/inelástico. Fórmulas exactas: duración (π/2)√(μ/k)(1 + e), Fmáx = Δu√(μk).
+Sin rozamiento: solución analítica (`exacta`). Con rozamiento (μ = 0,02, casilla): integrador paso a paso (H = 2 × 10⁻⁵ s,
+fuerza de contacto con corrección trapezoidal; puede haber nuevo contacto). Fin: un carrito llega al extremo del riel, se
+detienen, 3 s después del choque o 12 s. «F» es siempre la fuerza sobre B (en el tope, la del tope sobre A es −F).
+Verificación: `node pruebas/verificar-choques.js` (≈2,6 millones de comprobaciones: p total constante, m dv/dt = F y −F,
+área F–t = Δp, velocidades/duración/Fmáx = fórmulas, Ek según el tipo (e², pérdida máxima, +E), continuidad, sin
+atravesarse, integrador = exacta, con rozamiento Δp total = impulso del rozamiento; 0 fallos).
+
+Pantalla (`escena.js`, `sim.js`): colores A azul `#2E74B5`, B ámbar `#B06A00` (raya en las gráficas), fuerza de contacto
+`#B5367A` desde el borde del cuerpo, cantidad de movimiento `#1F4D78`. Gráficas: v–t (A y B), F–t ampliada alrededor del
+contacto (`hMin` nuevo en `comun/graficas.js`, también `fmtH`), p–t o Ek–t (selector; total en trazo grueso). Casillas: área
+bajo la F–t (impulso acumulado, con su valor), fuerza media, valores, centro de masa, huellas cada 0,1 s, rozamiento, cámara
+lenta en el choque (el contacto dura ≈ 2,5 s en pantalla). Lateral: tabla A | B | total (v, p, Ek), F, impulso hasta ahora,
+Δt y Fmáx al terminar, mensaje del estado del choque (la Ek perdida se mide al terminar el contacto) y barras «antes del
+choque / ahora» de p y Ek. Construir y Practicar figuran como «próximamente».
+
+**Hecho: etapa 1 (3 dic 2026) — motor físico + Laboratorio libre**, pendiente de revisión del profesor.
+Faltan: etapa 2 Explorar (7 niveles con preguntas guiadas; nivel 6 masa variable, nivel 7 NS en 2D con mesa de aire),
+etapa 3 Construir (4 retos), etapa 4 Practicar (20 tipos) — ver el doc del plan.
+
 ## Preguntas guiadas en Explorar de A.1 (20 nov 2026) — pendientes de revisión del profesor
 
 Tarjeta común `comun/guia.js` + `comun/guia.css` (arriba del lateral de Explorar, como en A.2): preguntas de opción
