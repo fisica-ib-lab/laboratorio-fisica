@@ -218,7 +218,7 @@ contacto (`hMin` nuevo en `comun/graficas.js`, también `fmtH`), p–t o Ek–t 
 bajo la F–t (impulso acumulado, con su valor), fuerza media, valores, centro de masa, huellas cada 0,1 s, rozamiento, cámara
 lenta en el choque (el contacto dura ≈ 2,5 s en pantalla). Lateral: tabla A | B | total (v, p, Ek), F, impulso hasta ahora,
 Δt y Fmáx al terminar, mensaje del estado del choque (la Ek perdida se mide al terminar el contacto) y barras «antes del
-choque / ahora» de p y Ek. Construir y Practicar figuran como «próximamente».
+choque / ahora» de p y Ek.
 
 **Hecho: etapa 1 (3 dic 2026) — motor físico + Laboratorio libre**, pendiente de revisión del profesor.
 **Hecho: etapa 2 (3 dic 2026) — Explorar por niveles**, pendiente de revisión del profesor.
@@ -252,7 +252,18 @@ tres fragmentos): vector arrastrable (cuadrícula 0,005), módulo ±5 % y direcc
 Verificación: `node pruebas/verificar-construir-choques.js` (soluciones = simulación; la solución en la cuadrícula pasa;
 en toda la cuadrícula del reto 1 solo pasa lo que está a ≤ 0,03 de la solución; los errores típicos se detienen en el paso
 esperado; 0 fallos).
-Falta: etapa 4 Practicar (20 tipos) — ver el doc del plan.
+**Hecho: etapa 4 (4 dic 2026) — Practicar**, pendiente de revisión del profesor. **Simulación completa (etapas 1–4).**
+`practicar-ejercicios.js` (sin pantalla): 20 tipos con datos al azar, término de instrucción del IB, `errores` con pista propia
+por error típico y `corregir(e, x)` común (±2 %, `tolAbs` para velocidades pequeñas; signo y unidades). Grupos: Cantidad de
+movimiento (p con g y km h⁻¹; |Δp| en un rebote; fuerza media del suelo = Δp/Δt + mg; manguera o arena F = (Δm/Δt)v;
+rebote oblicuo 2mv cos θ), Impulso (v final con FΔt en ms; área bajo F–t triangular o trapecio; Fmáx = 2|Δp|/Δt;
+de F–t a p–t, de opción), Conservación (quedan unidos con signos; de frente dado vA′, datos del simulador; retroceso;
+impulso sobre B = −Δp_A), Energía (Ek = p²/2m; Ek perdida; «Muestra que» elástico o no, de opción; explosión con E;
+¿es posible? vagones, de opción), Explica (8) y NS · 2D (tercer fragmento; choque oblicuo en la mesa de aire). «Todos» no
+incluye NS. `practicar.js`: figuras propias solo con datos del enunciado (carritos, pared o suelo, rebote oblicuo con θ,
+gráfica F–t, manguera, arena, vectores). Verificación: `node pruebas/verificar-practicar-choques.js` (1000 por tipo: respuesta =
+lo que mide `comun/choques.js` o un cálculo independiente; exacta y a 3 cifras pasan; cada error típico da su pista;
+una sola opción correcta y es la que da la simulación; textos sin NaN; 0 fallos).
 
 ## Preguntas guiadas en Explorar de A.1 (20 nov 2026) — pendientes de revisión del profesor
 

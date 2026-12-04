@@ -625,8 +625,10 @@
     document.querySelectorAll('.pestanas [role="tab"]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.panel === parte)));
     $('panel-visor').hidden = parte !== 'explorar';
     $('panel-construir').hidden = parte !== 'construir';
+    $('panel-practicar').hidden = parte !== 'practicar';
     if (parte === 'explorar') dibujarTodo(); else pausar();
     if (parte === 'construir' && window.ConstruirChoquesUI) window.ConstruirChoquesUI.mostrar();
+    if (parte === 'practicar' && window.PracticarChoquesUI) window.PracticarChoquesUI.mostrar();
   }
   document.querySelectorAll('.pestanas [role="tab"]').forEach(tab => tab.addEventListener('click', () => { if (!tab.disabled) mostrarParte(tab.dataset.panel); }));
   // Desde Construir: abrir la misma situación del reto 1 en el laboratorio libre
