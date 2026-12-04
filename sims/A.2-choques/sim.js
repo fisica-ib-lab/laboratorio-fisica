@@ -620,6 +620,24 @@
   $('guiaSig').addEventListener('click', () => irPregunta(estado.preg[estado.modo] + 1));
   $('guiaReiniciar').addEventListener('click', () => { if (estado.sit) { cargarSituacion(estado.sit); pintarGuia(); } });
 
+  /* ---------- Pestañas ---------- */
+  function mostrarParte(parte) {
+    document.querySelectorAll('.pestanas [role="tab"]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.panel === parte)));
+    $('panel-visor').hidden = parte !== 'explorar';
+    $('panel-construir').hidden = parte !== 'construir';
+    if (parte === 'explorar') dibujarTodo(); else pausar();
+    if (parte === 'construir' && window.ConstruirChoquesUI) window.ConstruirChoquesUI.mostrar();
+  }
+  document.querySelectorAll('.pestanas [role="tab"]').forEach(tab => tab.addEventListener('click', () => { if (!tab.disabled) mostrarParte(tab.dataset.panel); }));
+  // Desde Construir: abrir la misma situación del reto 1 en el laboratorio libre
+  function abrirLaboratorio(it) {
+    mostrarParte('explorar');
+    ponerModo(0);
+    estado.par.dos = Object.assign({}, INICIAL.dos, { tipo: it.tipo, mA: it.mA, mB: it.mB, uA: it.uA, uB: it.uB, rebote: it.rebote || 50, E: it.E || 0.2 });
+    estado.roz = false; $('chkRoz').checked = false;
+    ponerMontaje('dos');
+  }
+
   // ---------- Inicio ----------
   pintarNiveles();
   ponerModo(1);
@@ -627,5 +645,5 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(dibujarTodo);
 
   // Para las pruebas automáticas
-  window.__simChoques = { estado, irA, dibujarTodo, recalcular, P, ponerMontaje, reproducir, pausar, ponerModo, irPregunta, cargarSituacion, elegir, verResolucion, corregir, ocultos, bloqueado };
+  window.__simChoques = { abrirLaboratorio, mostrarParte, estado, irA, dibujarTodo, recalcular, P, ponerMontaje, reproducir, pausar, ponerModo, irPregunta, cargarSituacion, elegir, verResolucion, corregir, ocultos, bloqueado };
 })();

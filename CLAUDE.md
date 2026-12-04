@@ -239,7 +239,20 @@ barras «ahora» y curvas cortadas en t1. Corrección: ±2 % (`tol`, `tolAbs`), 
 Verificación: `node pruebas/verificar-niveles-choques.js` (estructura; cada respuesta numérica = lo que mide la
 simulación con los valores de la situación y con ~120 variaciones; lo que afirma cada pregunta de opción; 0 fallos) y
 `pruebas/verificar-choques.js` con arena y mesa (≈3,3 millones de comprobaciones; 0 fallos).
-Faltan: etapa 3 Construir (4 retos), etapa 4 Practicar (20 tipos) — ver el doc del plan.
+**Hecho: etapa 3 (4 dic 2026) — Construir**, pendiente de revisión del profesor. `construir-datos.js` (sin pantalla: situaciones,
+cuadrículas de arrastre y corrección) y `construir.js` (lienzo `cLienzo` + tarjeta lateral; cada valor también se puede escribir).
+Reto 1 «Predice el después» (8): flechas de v′ arrastrables (cuadrícula 0,01 m s⁻¹, ±1,5) y barras p/Ek «antes / tu después»;
+corrección en orden p (±5 % o la cuadrícula) → energía según el tipo (elástico: Ek igual; inelástico: separación = % de la
+aproximación; velcro: misma v; explosión: Ek = E) → no atravesarse → v (±0,03); la solución sale de `comun/choques.js`;
+«Ver el choque en el laboratorio» abre la situación en el laboratorio libre. Reto 2 «Dibuja la F–t» (6, incluye pelota
+contra pared y rígido/blando): pulso triangular desde t = 0, se corrige Δt (±3 %), signo y área = Δp (±5 %).
+Reto 3 «Parejas de impulsos» (3 dibujos + 3 de opción): F de B sobre A a partir de la de A sobre B (comienzo/final ±4 %,
+signo, módulo ±5 %, pico ±5 %). Reto 4 [NS] «Cierra el triángulo» (4: tres de la mesa de aire con pA′ dado y explosión en
+tres fragmentos): vector arrastrable (cuadrícula 0,005), módulo ±5 % y dirección ±3°. «Ver solución» (en gris) tras tres intentos.
+Verificación: `node pruebas/verificar-construir-choques.js` (soluciones = simulación; la solución en la cuadrícula pasa;
+en toda la cuadrícula del reto 1 solo pasa lo que está a ≤ 0,03 de la solución; los errores típicos se detienen en el paso
+esperado; 0 fallos).
+Falta: etapa 4 Practicar (20 tipos) — ver el doc del plan.
 
 ## Preguntas guiadas en Explorar de A.1 (20 nov 2026) — pendientes de revisión del profesor
 

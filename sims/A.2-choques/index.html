@@ -6,9 +6,9 @@
 <link rel="icon" type="image/png" href="../../favicon.png?v=1">
 <title>Choques, impulso y cantidad de movimiento · A.2</title>
 <meta name="description" content="Simulación de choques entre carritos de laboratorio: cantidad de movimiento, impulso y gráficas fuerza–tiempo, choques elásticos e inelásticos, explosiones y energía cinética.">
-<link rel="stylesheet" href="../../comun/estilo.css?v=202612032321">
-<script src="../../comun/docentes.js?v=202612032321"></script>
-<link rel="stylesheet" href="sim.css?v=202612032321">
+<link rel="stylesheet" href="../../comun/estilo.css?v=202612040641">
+<script src="../../comun/docentes.js?v=202612040641"></script>
+<link rel="stylesheet" href="sim.css?v=202612040641">
 </head>
 <body>
 <header class="barra">
@@ -26,7 +26,7 @@
 
 <nav class="pestanas" role="tablist" aria-label="Partes de la simulación">
   <button role="tab" id="tab-explorar" aria-selected="true" aria-controls="panel-visor" data-panel="explorar">Explorar</button>
-  <button role="tab" id="tab-construir" aria-selected="false" disabled title="En preparación">Construir <span class="proximamente">próximamente</span></button>
+  <button role="tab" id="tab-construir" aria-selected="false" aria-controls="panel-construir" data-panel="construir">Construir</button>
   <button role="tab" id="tab-practicar" aria-selected="false" disabled title="En preparación">Practicar <span class="proximamente">próximamente</span></button>
 </nav>
 
@@ -126,13 +126,49 @@
   </div>
 </section>
 
+
+<!-- ============ CONSTRUIR ============ -->
+<section class="panel" id="panel-construir" role="tabpanel" aria-labelledby="tab-construir" hidden>
+  <div class="niveles" id="retos" role="group" aria-label="Retos"></div>
+  <div class="construir c-choques">
+    <div class="caja c-trabajo"><canvas id="cLienzo" tabindex="0" aria-label="Zona de trabajo: arrastra las flechas o los vértices"></canvas></div>
+    <aside class="lateral">
+      <div class="caja guia">
+        <div class="guia-cab"><span class="guia-num" id="cNum"></span><span class="guia-puntos" id="cPuntos"></span></div>
+        <div class="guia-sit"><span id="cNombre"></span></div>
+        <div class="guia-texto" id="cTexto"></div>
+        <div class="guia-resp" id="cOpciones" hidden></div>
+        <div id="cBotones">
+          <div class="c-ctl" id="cCtl"></div>
+          <div class="c-botones">
+            <button class="boton mini primario" id="cComprobar">Comprobar</button>
+            <button class="boton mini" id="cBorrar">Empezar de nuevo</button>
+          </div>
+        </div>
+        <div class="correccion" id="cCorr" hidden></div>
+        <button class="boton mini" id="cLab" hidden>Ver el choque en el laboratorio</button>
+        <div class="guia-nav">
+          <button class="boton mini" id="cAnt">← Anterior</button>
+          <button class="boton mini" id="cSig">Siguiente →</button>
+        </div>
+      </div>
+      <div class="caja" id="cBarrasCaja">
+        <h2 class="sub-h">Antes y tu después</h2>
+        <div class="barras-caja"><canvas id="cBarras" aria-label="Barras de cantidad de movimiento y energía cinética antes y según tu predicción"></canvas></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
 <footer class="pie">Física · Programa del Diploma · Laboratorio de Física IB</footer>
 
-<script src="../../comun/cinematica.js?v=202612032321"></script>
-<script src="../../comun/choques.js?v=202612032321"></script>
-<script src="../../comun/graficas.js?v=202612032321"></script>
-<script src="niveles.js?v=202612032321"></script>
-<script src="escena.js?v=202612032321"></script>
-<script src="sim.js?v=202612032321"></script>
+<script src="../../comun/cinematica.js?v=202612040641"></script>
+<script src="../../comun/choques.js?v=202612040641"></script>
+<script src="../../comun/graficas.js?v=202612040641"></script>
+<script src="niveles.js?v=202612040641"></script>
+<script src="construir-datos.js?v=202612040641"></script>
+<script src="escena.js?v=202612040641"></script>
+<script src="construir.js?v=202612040641"></script>
+<script src="sim.js?v=202612040641"></script>
 </body>
 </html>

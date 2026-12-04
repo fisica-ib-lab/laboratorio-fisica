@@ -469,3 +469,15 @@ input[type="range"] { accent-color: var(--azul); height: 24px; margin: 0; cursor
 .reproduccion.bloqueada #btnPlay { opacity: .5; }
 #niveles .nivel b .etiqueta-ns, #escenas .etiqueta-ns { margin-right: 2px; }
 #niveles .nivel { padding: 4px 11px; font-size: 15px; }
+/* Construir (choques) */
+.construir.c-choques { grid-template-columns: minmax(0, 1fr) 340px; }
+.c-choques .c-trabajo canvas { height: 520px; cursor: default; }
+.c-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 6px 0 8px; }
+.c-num { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--azul-oscuro); font-weight: 700; flex-wrap: wrap; }
+.c-num input { width: 74px; padding: 4px 6px; border: 1.5px solid var(--gris-borde); border-radius: 8px; font: inherit; font-weight: 400; color: var(--tinta); }
+.c-num .u { font-weight: 400; font-size: 12px; color: var(--tinta-suave); }
+.c-lect { grid-column: 1 / -1; margin: 2px 0 0; font-size: 13px; color: var(--tinta-suave); }
+#cLab { margin-top: 6px; }
+@media (max-width: 899px) { .c-choques .c-trabajo canvas { height: 420px; } }
+@media (min-width: 900px) and (min-height: 600px) { .c-choques .c-trabajo canvas { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); } }
+@media (max-width: 899px) { .construir.c-choques { grid-template-columns: minmax(0, 1fr); } .c-choques .c-trabajo canvas { height: 400px; } }

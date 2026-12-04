@@ -435,8 +435,8 @@
     ctx.font = `12px ${LETRA}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     const yl = h - 8;
     ctx.save(); ctx.setLineDash([3, 2]); ctx.strokeStyle = COL.suave; ctx.lineWidth = 1.5; ctx.strokeRect(8, yl - 5, 12, 10); ctx.restore();
-    ctx.fillStyle = COL.suave; ctx.fillText('antes del choque', 24, yl);
-    ctx.fillStyle = COL.suave; ctx.fillRect(w / 2 + 4, yl - 5, 12, 10); ctx.fillText(o.ocultarAhora ? 'ahora (oculto)' : 'ahora', w / 2 + 20, yl);
+    ctx.fillStyle = COL.suave; ctx.fillText(o.etiquetaAntes || 'antes del choque', 24, yl);
+    ctx.fillStyle = COL.suave; ctx.fillRect(w / 2 + 4, yl - 5, 12, 10); ctx.fillText(o.ocultarAhora ? 'ahora (oculto)' : (o.etiquetaAhora || 'ahora'), w / 2 + 20, yl);
   }
 
   /* ---------- NS · Mesa de aire vista desde arriba ---------- */
@@ -531,5 +531,7 @@
     }
   }
 
-  window.ChoquesEscena = { CAR, FUERZA, PCOL, dibujarEscena, dibujarBarras, dibujarTriangulo };
+  // Carrito suelto (para Construir), con la escala px por metro que se pida
+  function dibujarCarrito(ctx, xc, yP, o, pxm) { escala.pxm = pxm; return carrito(ctx, xc, yP, Object.assign({ s: 0, comp: 0, largoPar: Ch.B_PAR, jugando: false }, o)); }
+  window.ChoquesEscena = { CAR, FUERZA, PCOL, MET, dibujarEscena, dibujarBarras, dibujarTriangulo, dibujarCarrito };
 })();
