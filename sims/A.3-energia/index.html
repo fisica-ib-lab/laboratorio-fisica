@@ -6,9 +6,9 @@
 <link rel="icon" type="image/png" href="../../favicon.png?v=1">
 <title>Trabajo, energía y potencia · A.3</title>
 <meta name="description" content="Simulación de energía en el laboratorio: carrito en una pista con rampas y lanzador de resorte, tiro vertical con y sin aire y un motor que sube un carrito. Barras de energía, diagrama de Sankey en vivo, trabajo de cada fuerza, potencia y rendimiento.">
-<link rel="stylesheet" href="../../comun/estilo.css?v=202612110733">
-<script src="../../comun/docentes.js?v=202612110733"></script>
-<link rel="stylesheet" href="sim.css?v=202612110733">
+<link rel="stylesheet" href="../../comun/estilo.css?v=202612110813">
+<script src="../../comun/docentes.js?v=202612110813"></script>
+<link rel="stylesheet" href="sim.css?v=202612110813">
 </head>
 <body>
 <header class="barra">
@@ -27,7 +27,7 @@
 <nav class="pestanas" role="tablist" aria-label="Partes de la simulación">
   <button role="tab" id="tab-explorar" aria-selected="true" aria-controls="panel-visor" data-panel="explorar">Explorar</button>
   <button role="tab" id="tab-construir" aria-selected="false" aria-controls="panel-construir" data-panel="construir">Construir</button>
-  <button role="tab" id="tab-practicar" aria-selected="false" disabled title="En preparación">Practicar <span class="proximamente">próximamente</span></button>
+  <button role="tab" id="tab-practicar" aria-selected="false" aria-controls="panel-practicar" data-panel="practicar">Practicar</button>
 </nav>
 
 <!-- ============ EXPLORAR ============ -->
@@ -150,15 +150,35 @@
   </div>
 </section>
 
+<!-- ============ PRACTICAR ============ -->
+<section class="panel" id="panel-practicar" role="tabpanel" aria-labelledby="tab-practicar" hidden>
+  <div class="niveles" id="pGrupos" role="group" aria-label="Tipo de ejercicio"></div>
+  <div class="practicar">
+    <div class="caja p-figura">
+      <canvas id="pFig" aria-label="Figura del ejercicio"></canvas>
+      <p class="sin-figura" id="pSinFig" hidden>Este ejercicio no tiene figura.</p>
+    </div>
+    <div class="caja guia p-tarjeta" aria-live="polite">
+      <div class="p-cab"><span class="termino" id="eTermino"></span><span class="p-grupo" id="eGrupo"></span></div>
+      <div class="guia-texto" id="eTexto"></div>
+      <div class="guia-resp" id="eResp"></div>
+      <div class="correccion" id="eCorr" hidden></div>
+      <div class="guia-nav"><span class="p-nota">Sin puntaje: cada ejercicio se corrige al momento (se acepta ±2 %).</span><button class="boton primario" id="eNuevo">Nuevo ejercicio →</button></div>
+    </div>
+  </div>
+</section>
+
 <footer class="pie">Física · Programa del Diploma · Laboratorio de Física IB</footer>
 
-<script src="../../comun/cinematica.js?v=202612110733"></script>
-<script src="../../comun/energia.js?v=202612110733"></script>
-<script src="../../comun/graficas.js?v=202612110733"></script>
-<script src="niveles.js?v=202612110733"></script>
-<script src="escena.js?v=202612110733"></script>
-<script src="construir-datos.js?v=202612110733"></script>
-<script src="sim.js?v=202612110733"></script>
-<script src="construir.js?v=202612110733"></script>
+<script src="../../comun/cinematica.js?v=202612110813"></script>
+<script src="../../comun/energia.js?v=202612110813"></script>
+<script src="../../comun/graficas.js?v=202612110813"></script>
+<script src="niveles.js?v=202612110813"></script>
+<script src="escena.js?v=202612110813"></script>
+<script src="construir-datos.js?v=202612110813"></script>
+<script src="sim.js?v=202612110813"></script>
+<script src="practicar-ejercicios.js?v=202612110813"></script>
+<script src="practicar.js?v=202612110813"></script>
+<script src="construir.js?v=202612110813"></script>
 </body>
 </html>

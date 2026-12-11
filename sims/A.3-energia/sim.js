@@ -552,8 +552,10 @@
     document.querySelectorAll('.pestanas [role="tab"]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.panel === parte)));
     $('panel-visor').hidden = parte !== 'explorar';
     $('panel-construir').hidden = parte !== 'construir';
+    $('panel-practicar').hidden = parte !== 'practicar';
     if (parte === 'explorar') dibujarTodo(); else pausar();
     if (parte === 'construir' && window.ConstruirEnergiaUI) window.ConstruirEnergiaUI.mostrar();
+    if (parte === 'practicar' && window.PracticarEnergiaUI) window.PracticarEnergiaUI.mostrar();
   }
   document.querySelectorAll('.pestanas [role="tab"]').forEach(tab => tab.addEventListener('click', () => { if (!tab.disabled) mostrarParte(tab.dataset.panel); }));
   // Desde Construir: abrir el montaje de una situación en el laboratorio libre

@@ -335,7 +335,22 @@ escalones): puntos o escalones arrastrables, área sombreada con su valor, corre
 (`abrirLaboratorio(cfg)` en sim.js). Verificación: `node pruebas/verificar-construir-energia.js` (sumas, valores = simulación,
 la solución exacta, en la cuadrícula y a 3 cifras pasa, lo que el alumno calcula con los datos redondeados del enunciado
 pasa, cada error típico se detiene en su paso; 0 fallos).
-Falta: etapa 4 Practicar (20 tipos).
+**Hecho: etapa 4 (11 dic 2026) — Practicar**, pendiente de revisión del profesor. **Simulación completa (etapas 1–4).**
+`practicar-ejercicios.js` (sin pantalla): 23 tipos con datos al azar, término de instrucción del IB, `errores` con pista propia
+y `corregir(e, x)` común (±2 %; signo y unidades). Si con los datos sorteados un error típico queda a ≤ 5 % de la respuesta
+(p. ej. cos 15° ≈ 1), se sortea de nuevo y, si no, esa pista no se usa. Grupos: Trabajo (Fs cos θ con cuerda oblicua; área
+bajo F–s, triángulo o trapecio; trabajo del peso en una rampa con signo), Energía (Ek = p²/2m; E_H con Δx en cm; rapidez
+de salida del lanzador; compresión para llegar a una altura), Conservación (rapidez abajo, también con u ≠ 0 en una
+montaña rusa; altura máxima; rapidez a una altura; trabajo neto = ΔEk con km h⁻¹), Rozamiento (energía disipada μmgd;
+rapidez al pie con rozamiento y cos θ; distancia de frenado; fuerza media de rozamiento), Potencia (P = mgh/t de una grúa;
+P = Fv con km h⁻¹; potencia en una cuesta con rozamiento), Rendimiento y Sankey (rendimiento de un motor; energía de entrada
+dado η; leer un Sankey: rendimiento o la flecha que falta; masa de combustible con la densidad de energía y η) y Explica (8).
+`practicar.js`: figuras propias solo con datos del enunciado (cuerda oblicua, gráfica F–s, rampa, resorte, tiro vertical,
+suelo con rozamiento o auto que frena, grúa, motor en la rampa y Sankey con «?» en la flecha que falta).
+Verificación: `node pruebas/verificar-practicar-energia.js` (1000 por tipo: respuesta = lo que mide `comun/energia.js`
+—lanzador, rampa con y sin rozamiento, tiro vertical, motor— o un cálculo independiente —cinemática, producto escalar,
+integral numérica—; exacta y a 3 cifras pasan, un 6 % lejos no; cada error típico da su pista; una sola opción correcta;
+textos sin NaN; 0 fallos).
 
 ## Preguntas guiadas en Explorar de A.1 (20 nov 2026) — pendientes de revisión del profesor
 
