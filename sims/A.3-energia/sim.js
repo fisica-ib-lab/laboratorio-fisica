@@ -547,10 +547,31 @@
   $('guiaSig').addEventListener('click', () => irPregunta(estado.preg[estado.modo] + 1));
   $('guiaReiniciar').addEventListener('click', () => { if (estado.sit) { cargarSituacion(estado.sit); pintarGuia(); } });
 
+  /* ---------- Pestañas ---------- */
+  function mostrarParte(parte) {
+    document.querySelectorAll('.pestanas [role="tab"]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.panel === parte)));
+    $('panel-visor').hidden = parte !== 'explorar';
+    $('panel-construir').hidden = parte !== 'construir';
+    if (parte === 'explorar') dibujarTodo(); else pausar();
+    if (parte === 'construir' && window.ConstruirEnergiaUI) window.ConstruirEnergiaUI.mostrar();
+  }
+  document.querySelectorAll('.pestanas [role="tab"]').forEach(tab => tab.addEventListener('click', () => { if (!tab.disabled) mostrarParte(tab.dataset.panel); }));
+  // Desde Construir: abrir el montaje de una situación en el laboratorio libre
+  function abrirLaboratorio(cfg) {
+    mostrarParte('explorar');
+    ponerModo(0);
+    const m = cfg.montaje;
+    if (m === 'pista') estado.par.pista = Object.assign({}, INICIAL.pista, { salida: cfg.salida, m: cfg.m, h: cfg.h, thA: cfg.thA, thB: cfg.thB, mu: cfg.mu, k: cfg.k, dx: cfg.dx });
+    else if (m === 'vertical') estado.par.vertical = Object.assign({}, INICIAL.vertical, { m: cfg.m, u: cfg.u, aire: cfg.aire ? 'si' : 'no' });
+    else estado.par.motor = Object.assign({}, INICIAL.motor, { m: cfg.m, th: cfg.th, mu: cfg.mu, v: cfg.v, eta: Math.round(cfg.eta * 100) });
+    ponerMontaje(m);
+    window.scrollTo(0, 0);
+  }
+
   // ---------- Inicio ----------
   pintarNiveles();
   ponerModo(1);
   new ResizeObserver(() => dibujarTodo()).observe(document.querySelector('.taller'));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(dibujarTodo);
-  window.__simEnergia = { estado, irA, dibujarTodo, recalcular, P, ponerMontaje, reproducir, pausar, alCambiar, construirControles, ponerModo, irPregunta, cargarSituacion, elegir, verResolucion, corregir, oc, bloqueado };
+  window.__simEnergia = { abrirLaboratorio, mostrarParte, estado, irA, dibujarTodo, recalcular, P, ponerMontaje, reproducir, pausar, alCambiar, construirControles, ponerModo, irPregunta, cargarSituacion, elegir, verResolucion, corregir, oc, bloqueado };
 })();

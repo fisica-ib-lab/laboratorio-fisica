@@ -6,9 +6,9 @@
 <link rel="icon" type="image/png" href="../../favicon.png?v=1">
 <title>Trabajo, energía y potencia · A.3</title>
 <meta name="description" content="Simulación de energía en el laboratorio: carrito en una pista con rampas y lanzador de resorte, tiro vertical con y sin aire y un motor que sube un carrito. Barras de energía, diagrama de Sankey en vivo, trabajo de cada fuerza, potencia y rendimiento.">
-<link rel="stylesheet" href="../../comun/estilo.css?v=202612110715">
-<script src="../../comun/docentes.js?v=202612110715"></script>
-<link rel="stylesheet" href="sim.css?v=202612110715">
+<link rel="stylesheet" href="../../comun/estilo.css?v=202612110733">
+<script src="../../comun/docentes.js?v=202612110733"></script>
+<link rel="stylesheet" href="sim.css?v=202612110733">
 </head>
 <body>
 <header class="barra">
@@ -26,7 +26,7 @@
 
 <nav class="pestanas" role="tablist" aria-label="Partes de la simulación">
   <button role="tab" id="tab-explorar" aria-selected="true" aria-controls="panel-visor" data-panel="explorar">Explorar</button>
-  <button role="tab" id="tab-construir" aria-selected="false" disabled title="En preparación">Construir <span class="proximamente">próximamente</span></button>
+  <button role="tab" id="tab-construir" aria-selected="false" aria-controls="panel-construir" data-panel="construir">Construir</button>
   <button role="tab" id="tab-practicar" aria-selected="false" disabled title="En preparación">Practicar <span class="proximamente">próximamente</span></button>
 </nav>
 
@@ -119,13 +119,46 @@
   </div>
 </section>
 
+<!-- ============ CONSTRUIR ============ -->
+<section class="panel" id="panel-construir" role="tabpanel" aria-labelledby="tab-construir" hidden>
+  <div class="niveles" id="retos" role="group" aria-label="Retos"></div>
+  <div class="construir c-choques c-energia">
+    <div class="caja c-trabajo">
+      <canvas id="cEscena" class="c-escena" aria-label="El montaje en el instante del reto (sin valores)" hidden></canvas>
+      <canvas id="cLienzo" tabindex="0" aria-label="Zona de trabajo: arrastra las flechas, las barras o los puntos de la gráfica"></canvas>
+    </div>
+    <aside class="lateral">
+      <div class="caja guia">
+        <div class="guia-cab"><span class="guia-num" id="cNum"></span><span class="guia-puntos" id="cPuntos"></span></div>
+        <div class="guia-sit"><span id="cNombre"></span></div>
+        <div class="guia-texto" id="cTexto"></div>
+        <div class="c-banco" id="cBanco"></div>
+        <div id="cFilas"></div>
+        <div class="c-ctl" id="cCtl"></div>
+        <div class="c-botones">
+          <button class="boton mini primario" id="cComprobar">Comprobar</button>
+          <button class="boton mini" id="cBorrar">Empezar de nuevo</button>
+        </div>
+        <div class="correccion" id="cCorr" hidden></div>
+        <button class="boton mini" id="cLab" hidden>Verlo en el laboratorio</button>
+        <div class="guia-nav">
+          <button class="boton mini" id="cAnt">← Anterior</button>
+          <button class="boton mini" id="cSig">Siguiente →</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
 <footer class="pie">Física · Programa del Diploma · Laboratorio de Física IB</footer>
 
-<script src="../../comun/cinematica.js?v=202612110715"></script>
-<script src="../../comun/energia.js?v=202612110715"></script>
-<script src="../../comun/graficas.js?v=202612110715"></script>
-<script src="niveles.js?v=202612110715"></script>
-<script src="escena.js?v=202612110715"></script>
-<script src="sim.js?v=202612110715"></script>
+<script src="../../comun/cinematica.js?v=202612110733"></script>
+<script src="../../comun/energia.js?v=202612110733"></script>
+<script src="../../comun/graficas.js?v=202612110733"></script>
+<script src="niveles.js?v=202612110733"></script>
+<script src="escena.js?v=202612110733"></script>
+<script src="construir-datos.js?v=202612110733"></script>
+<script src="sim.js?v=202612110733"></script>
+<script src="construir.js?v=202612110733"></script>
 </body>
 </html>

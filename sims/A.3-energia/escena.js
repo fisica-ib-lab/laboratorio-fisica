@@ -568,14 +568,21 @@
   }
 
   /* ============== Sankey en vivo ============== */
-  /* o = { entrada: {k, val, nombre}, salidas: [{k, val, disipada (abajo)}], ref, titulo, oculta(k) → bool, rendimiento } */
+  /* o = { entrada: {k, val, nombre}, salidas: [{k, val, disipada (abajo)}], ref, titulo, oculta(k) → bool, rendimiento,
+           unidad ('J' por defecto), geom (lista donde se guardan los rectángulos de cada banda, para arrastrarlas) }
+     Una banda puede traer «info» propia ({ nombre, lineas, color, texto }) en lugar de una clave de FORMAS. */
   function dibujarSankey(cv, o) {
     const { ctx, w, h } = prepararLienzo(cv);
+    const inf = (x) => x.info || FORMAS[x.k];
+    const U = o.unidad || 'J';
     if (w < 60) return;
     textoRico(ctx, [[o.titulo || 'Diagrama de Sankey', false]], 8, 12, 13, COL.azulOsc, 'left', true);
     const derechas = o.salidas.filter(s => !s.disipada && s.val > 1e-9);
     const abajo = o.salidas.filter(s => s.disipada && s.val > 1e-9);
-    const etiqDer = 84, x0 = 10, xR = w - etiqDer;
+    ctx.font = `700 12px ${LETRA}`;
+    const lineasDer = (x) => (inf(x).lineas || [inf(x).corto || inf(x).nombre]);
+    const etiqDer = Math.max(84, ...derechas.map(x => Math.max(...lineasDer(x).map(t => ctx.measureText(t).width)) + 12));
+    const x0 = 10, xR = w - etiqDer;
     const yTop = 34;
     const altoMax = Math.max(30, (h - yTop - 64) * 0.62);
     const esc = altoMax / Math.max(o.ref, 1e-9);
@@ -591,33 +598,35 @@
     // espacio horizontal que necesitan las bandas que bajan
     let xS = x0 + Math.max(36, Math.min(80, (xR - x0) * 0.28));
     const ocK = (k) => !!(o.oculta && o.oculta(TERMICAS.includes(k) ? 'term' : k));
-    const valTxt = (v, k) => ocK(k) ? '?' : nJ(v) + ' J';
+    const valTxt = (v, k) => ocK(k) ? '?' : nJ(v) + ' ' + U;
+    if (o.geom) { o.geom.length = 0; o.geom.esc = esc; }
     // entrada
-    const colEnt = FORMAS[o.entrada.k].color;
+    const colEnt = inf(o.entrada).color;
     ctx.fillStyle = colEnt; ctx.fillRect(x0, yTop, xS - x0, Wd);
     // bandas hacia la derecha (útiles o que siguen en el sistema); los rótulos se separan si las bandas son finas
     let y = yTop, yEt = -Infinity;
     for (const s of derechas) {
-      const ww = s.val * esc, col = FORMAS[s.k].color;
+      const ww = s.val * esc, col = inf(s).color;
       const punta = Math.min(12, Math.max(6, ww * 0.6));
       ctx.fillStyle = col;
       ctx.fillRect(xS, y, xR - punta - xS, ww);
+      if (o.geom) o.geom.push({ s, dir: 'der', x0: xS, y0: y - 4, x1: xR, y1: y + ww + 4 });
       ctx.beginPath(); ctx.moveTo(xR - punta, y - 3); ctx.lineTo(xR, y + ww / 2); ctx.lineTo(xR - punta, y + ww + 3); ctx.closePath(); ctx.fill();
-      const ym = Math.max(y + ww / 2, yEt + 28);
+      const lin = lineasDer(s).concat([valTxt(s.val, s.k)]);
+      const ym = Math.max(y + ww / 2, yEt + 14 * lin.length);
       yEt = ym;
       if (ym - (y + ww / 2) > 3) { ctx.strokeStyle = col; ctx.lineWidth = 1; linea(ctx, xR + 2, y + ww / 2, xR + 2, ym - 6); }
-      const nombre = FORMAS[s.k].corto || FORMAS[s.k].nombre;
-      ctx.font = `700 12px ${LETRA}`; ctx.fillStyle = FORMAS[s.k].texto || col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(nombre, xR + 5, ym - 7); ctx.fillText(valTxt(s.val, s.k), xR + 5, ym + 7);
+      ctx.font = `700 12px ${LETRA}`; ctx.fillStyle = inf(s).texto || col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      lin.forEach((t, i) => ctx.fillText(t, xR + 5, ym + 14 * (i - (lin.length - 1) / 2)));
       y += ww;
     }
     // bandas que bajan (energía disipada): la de más abajo gira primero; sus rótulos no se pisan
-    const anchoEt = (s) => { ctx.font = `700 11.5px ${LETRA}`; return Math.max(...(FORMAS[s.k].lineas || [FORMAS[s.k].nombre]).concat([valTxt(s.val, s.k)]).map(t => ctx.measureText(t).width)); };
+    const anchoEt = (s) => { ctx.font = `700 11.5px ${LETRA}`; return Math.max(...(inf(s).lineas || [inf(s).nombre]).concat([valTxt(s.val, s.k)]).map(t => ctx.measureText(t).width)); };
     let xc = xS + 4, yAb = yTop + Wd, centroAnt = null, anchoAnt = 0;
     const yFin = h - 44;
     const etiquetas = [];
     for (let i = nAb - 1; i >= 0; i--) {
-      const s = abajo[i], ww = s.val * esc, col = FORMAS[s.k].color, an = anchoEt(s);
+      const s = abajo[i], ww = s.val * esc, col = inf(s).color, an = anchoEt(s);
       const a = yAb - ww;
       const r = rMin, R = ww + r;
       if (centroAnt !== null) xc = Math.max(xc, centroAnt + (anchoAnt + an) / 2 + 8 - (r + R) / 2);
@@ -629,19 +638,20 @@
       const punta = Math.min(10, Math.max(6, ww * 0.6));
       ctx.beginPath(); ctx.moveTo(xc + r - 3, yFin - 10); ctx.lineTo(xc + R + 3, yFin - 10); ctx.lineTo(xc + (r + R) / 2, yFin - 10 + punta); ctx.closePath(); ctx.fill();
       centroAnt = xc + (r + R) / 2; anchoAnt = an;
+      if (o.geom) o.geom.push({ s, dir: 'abajo', x0: xc + r - 4, y0: a, x1: xc + R + 4, y1: yFin });
       etiquetas.push({ x: centroAnt, s });
       yAb = a;
       xc = xc + R - r + gap;
     }
     for (const et of etiquetas) {
-      const lin = (FORMAS[et.s.k].lineas || [FORMAS[et.s.k].nombre]).concat([valTxt(et.s.val, et.s.k)]);
-      ctx.font = `700 11.5px ${LETRA}`; ctx.fillStyle = FORMAS[et.s.k].color; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      const lin = (inf(et.s).lineas || [inf(et.s).nombre]).concat([valTxt(et.s.val, et.s.k)]);
+      ctx.font = `700 11.5px ${LETRA}`; ctx.fillStyle = inf(et.s).texto || inf(et.s).color; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       const x = Math.max(30, Math.min(w - 30, et.x));
       lin.forEach((t, i) => ctx.fillText(t, x, yFin + 2 + 13 * i));
     }
     // entrada: rótulo sobre la banda
     const ne = o.entrada.nombre + ': ' + valTxt(o.entrada.val, o.entrada.k);
-    ctx.font = `700 12px ${LETRA}`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillStyle = FORMAS[o.entrada.k].texto || colEnt;
+    ctx.font = `700 12px ${LETRA}`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillStyle = inf(o.entrada).texto || colEnt;
     ctx.fillText(ne, x0, yTop - 3);
     if (o.rendimiento !== undefined && o.rendimiento !== null) {
       ctx.font = `700 12px ${LETRA}`; ctx.fillStyle = COL.azulOsc; ctx.textAlign = 'right'; ctx.textBaseline = 'top';

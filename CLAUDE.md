@@ -317,7 +317,25 @@ píldoras, barras, Sankey y medidor; con cualquier clave la tercera gráfica dic
 Corrección como en A.2 (±2 %, `tol`, `tolAbs`, `errores` con pista propia, signo y unidades; `valorMedido` con «medir»).
 Verificación: `node pruebas/verificar-niveles-energia.js` (estructura; cada respuesta numérica = lo que mide la simulación
 con los valores de la situación y con ~120 variaciones; lo que afirma cada pregunta de opción; 0 fallos).
-Faltan: etapa 3 Construir (Sankey a escala, barras, trabajo como área) y 4 Practicar (20 tipos).
+**Hecho: etapa 3 (11 dic 2026) — Construir**, pendiente de revisión del profesor. `construir-datos.js` (sin pantalla) y
+`construir.js` (lienzo `cLienzo`; en el reto 2, además, `cEscena` con el montaje en ese instante y sin valores).
+Reto 1 «Dibuja el Sankey» (10: lámpara incandescente y LED, motor que levanta una carga, auto, central de gas con densidad de
+energía, hervidor, persona que sube una escalera y tres de la simulación —carrito con rozamiento, motor y rampa, lanzador—):
+banco de salidas con distractores («energía que desaparece», química en una lámpara, nuclear…), valor de cada flecha
+(se escribe o se arrastra la banda; cuadrícula 1 % de la entrada), útil → / disipada ↓ (por defecto «disipada»: no se
+sugiere la respuesta) y rendimiento. Corrección en orden: distractor → falta → clasificación → suma = entrada (±2 %) →
+cada valor (±máx(0,5 % de la entrada, 3 % del valor)) → rendimiento (±máx(0,5, 2 %); pistas: % disipado, sin ×100, > 100 %).
+Reto 2 «Barras de energía» (8, todas de la simulación: mitad de la bajada, después del tramo horizontal, cima con
+rozamiento, salida del resorte con y sin rozamiento, cumbre con y sin aire, motor a mitad de la subida): barras «al salir»
+fijas y «tu predicción» arrastrables + total apilado; corrección: suma = total o eléctrica (±2,5 %) → barras que deben ser 0
+(o no) → cada barra ±3 % del total. Reto 3 «Trabajo como área» (6: comprimir un resorte, estirar uno ya estirado
+—trapecio—, fuerza que crece y luego es constante, rozamiento negativo, fuerza oblicua F cos θ, cuerda del motor en tres
+escalones): puntos o escalones arrastrables, área sombreada con su valor, corrección signo → forma (±5 % del eje) → W
+(±2 %, errores típicos con pista). «Ver solución» tras tres intentos; «Verlo en el laboratorio» abre el montaje
+(`abrirLaboratorio(cfg)` en sim.js). Verificación: `node pruebas/verificar-construir-energia.js` (sumas, valores = simulación,
+la solución exacta, en la cuadrícula y a 3 cifras pasa, lo que el alumno calcula con los datos redondeados del enunciado
+pasa, cada error típico se detiene en su paso; 0 fallos).
+Falta: etapa 4 Practicar (20 tipos).
 
 ## Preguntas guiadas en Explorar de A.1 (20 nov 2026) — pendientes de revisión del profesor
 

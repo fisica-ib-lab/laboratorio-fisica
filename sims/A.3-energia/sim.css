@@ -502,3 +502,24 @@ input[type="range"] { accent-color: var(--azul); height: 24px; margin: 0; cursor
   .energia .col-principal .escena-caja canvas { height: 230px; }
 }
 .valores .tabla-ab td.oculto-txt { color: var(--tinta-suave); font-style: italic; white-space: normal; }
+
+/* ---------- Construir (A.3) ---------- */
+.c-energia .c-trabajo { display: flex; flex-direction: column; gap: 4px; }
+.c-energia .c-trabajo canvas#cLienzo { height: 520px; cursor: default; }
+.c-energia canvas.c-escena { display: block; width: 100%; height: 190px; }
+.c-banco { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+.c-banco button { border: 1.5px solid var(--gris-borde); background: #FFF; border-radius: 14px; padding: 3px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+.c-banco button.elegida { border-width: 2px; font-weight: 700; }
+.c-banco button:disabled { cursor: default; opacity: .7; }
+.c-fila { display: grid; grid-template-columns: minmax(0, 1fr) 70px auto auto; align-items: center; gap: 4px; margin: 3px 0; font-size: 14px; }
+.c-fila .nom { font-weight: 700; overflow-wrap: anywhere; }
+.c-fila input { width: 70px; padding: 3px 5px; border: 1.5px solid var(--gris-borde); border-radius: 8px; font: inherit; }
+.c-fila select { padding: 3px 4px; border: 1.5px solid var(--gris-borde); border-radius: 8px; background: #FFF; font: inherit; font-size: 13px; }
+.c-fila .quitar { border: none; background: none; font-size: 18px; cursor: pointer; color: var(--tinta-suave); padding: 0 4px; }
+.c-fila-tit { font-size: 13px; color: var(--tinta-suave); margin: 6px 0 2px; }
+@media (max-width: 899px) { .c-energia .c-trabajo canvas#cLienzo { height: 400px; } .c-energia canvas.c-escena { height: 160px; } }
+@media (min-width: 900px) and (min-height: 600px) {
+  .c-energia .c-trabajo { position: relative; }
+  .c-energia .c-trabajo canvas#cLienzo, .c-energia canvas.c-escena { position: static; inset: auto; width: 100%; }
+  .c-energia .c-trabajo canvas#cLienzo { flex: 1; min-height: 300px; height: auto; }
+}
