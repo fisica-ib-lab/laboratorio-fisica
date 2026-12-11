@@ -301,7 +301,23 @@ izquierda, lo que sigue en el sistema a la derecha, lo disipado hacia abajo; esc
 rendimiento al llegar en el motor) y gráfica con selector (E–t, E–s o E–y, F–s con el área = trabajo, P–t en el motor).
 Lateral: controles, lecturas (energías, F_T, P = F_T v, potencia y energía eléctrica) y tabla de trabajos (cada fuerza, ΣW y ΔEk).
 **Hecho: etapa 1 (10 dic 2026) — motor físico + laboratorio libre**, pendiente de revisión del profesor.
-Faltan: etapa 2 Explorar (6 niveles), 3 Construir (Sankey a escala, barras, trabajo como área), 4 Practicar (20 tipos).
+**Hecho: etapa 2 (11 dic 2026) — Explorar por niveles**, pendiente de revisión del profesor. `niveles.js` (sin pantalla):
+6 niveles, 42 preguntas — 1 Energía mecánica (total constante, v = √(2gh), la masa no cuenta, misma altura con otra
+rampa, v a 0,10 m, altura máxima del tiro vertical, cumbre), 2 Trabajo (normal = 0, W del peso = mgh, ángulo 90° − θ en
+Fs cos θ, no depende del camino, área F–s de la cuerda, W de la cuerda sin rozamiento = ΔEp, W neto = 0 a v constante),
+3 Rozamiento (sube menos, total constante, energía disipada en el tramo horizontal y en la rampa con cos θ, v al pie, signo
+de W_f, al final todo es térmica = mgh), 4 Resorte (E_H, área del triángulo, v de salida, altura, doble compresión ⇒ ×4,
+compresión para llegar a 0,20 m, vuelve a comprimir lo mismo), 5 Potencia (F_T a v constante, P = Fv, potencia mayor al
+final del arranque, potencia eléctrica = P/η, rendimiento total = Ep/eléctrica, por qué es menor que η, más rapidez ⇒
+más potencia y la misma energía), 6 Aire (tarda más en bajar, vuelve más lento, energía disipada en todo el vuelo y en la
+subida —con «medir(sol)»: la respuesta sale de lo que se lee—, se disipa más al subir, la pelota pesada pierde una fracción
+mucho menor). Claves: «predecir» bloquea Empezar y la barra y oculta la tercera gráfica; «oculta»: 'cin' (v, Ek), 'alt'
+(y o s, Ep), 'elas' (E_H y total), 'term', 'trab' (tabla de trabajos), 'pot' (F_T, P, eléctrica), 'rend' → «?» en tabla,
+píldoras, barras, Sankey y medidor; con cualquier clave la tercera gráfica dice «se muestra al resolver la pregunta».
+Corrección como en A.2 (±2 %, `tol`, `tolAbs`, `errores` con pista propia, signo y unidades; `valorMedido` con «medir»).
+Verificación: `node pruebas/verificar-niveles-energia.js` (estructura; cada respuesta numérica = lo que mide la simulación
+con los valores de la situación y con ~120 variaciones; lo que afirma cada pregunta de opción; 0 fallos).
+Faltan: etapa 3 Construir (Sankey a escala, barras, trabajo como área) y 4 Practicar (20 tipos).
 
 ## Preguntas guiadas en Explorar de A.1 (20 nov 2026) — pendientes de revisión del profesor
 

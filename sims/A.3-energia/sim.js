@@ -1,11 +1,11 @@
-/* Simulación A.3 · Trabajo, energía y potencia — Explorar (laboratorio libre).
-   La física sale de comun/energia.js; el dibujo, de escena.js. */
+/* Simulación A.3 · Trabajo, energía y potencia — Explorar (niveles con preguntas guiadas y laboratorio libre).
+   La física sale de comun/energia.js; el dibujo, de escena.js; los niveles y sus preguntas, de niveles.js. */
 
 (function () {
   'use strict';
   const { numero } = window.Cinematica;
   const En = window.Energia;
-  const Gr = window.Graficas, Es = window.EnergiaEscena;
+  const Gr = window.Graficas, Es = window.EnergiaEscena, NV = window.NivelesEnergia;
   const { COL } = Gr;
   const F = Es.FORMAS;
   const $ = (id) => document.getElementById(id);
@@ -48,7 +48,8 @@
 
   const estado = {
     montaje: 'pista', par: {}, sol: null, t: 0, jugando: false, rapidez: 1,
-    ver: { valores: true, fuerzas: false, huellas: false, area: true }, graf: { pista: 'Et', vertical: 'Et', motor: 'Et' }, aviso: ''
+    ver: { valores: true, fuerzas: false, huellas: false, area: true }, graf: { pista: 'Et', vertical: 'Et', motor: 'Et' }, aviso: '',
+    modo: 1, sit: null, preg: {}, resp: {}
   };
   for (const m in INICIAL) estado.par[m] = Object.assign({}, INICIAL[m]);
   const P = () => estado.par[estado.montaje];
@@ -65,6 +66,20 @@
     if (m === 'vertical') return { formas: ['Ek', 'Ep'], termicas: c.aire ? ['Eaire'] : [], electrica: false };
     return { formas: ['Ek', 'Ep'], termicas: ['Eroz', 'Emotor'], electrica: true };
   }
+
+  /* ---------- Pregunta activa: qué se oculta y si se puede reproducir ---------- */
+  const pregActual = () => estado.modo ? NV.NIVELES[estado.modo - 1].preguntas[estado.preg[estado.modo] || 0] : null;
+  const clave = () => `${estado.modo}-${estado.preg[estado.modo] || 0}`;
+  const resuelta = () => { const r = estado.resp[clave()]; return !!(r && (r.bien || r.vista)); };
+  // oc('cin' | 'alt' | 'elas' | 'term' | 'trab' | 'pot' | 'rend' | 'alguna')
+  function oc(k) {
+    const q = pregActual();
+    if (!q || !q.oculta || q.sit !== estado.sit || resuelta()) return false;
+    return k === 'alguna' ? q.oculta.length > 0 : q.oculta.includes(k);
+  }
+  const bloqueado = () => { const q = pregActual(); return !!(q && q.predecir && q.sit === estado.sit && !resuelta()); };
+  // en barras y Sankey: qué forma de energía no muestra su valor
+  const ocForma = (k) => ({ Ek: oc('cin'), Ep: oc('alt'), Ee: oc('elas'), term: oc('term'), total: oc('elas'), Eelec: oc('pot'), rend: oc('rend') || oc('alt') || oc('pot') })[k] || false;
 
   /* ---------- Cálculo ---------- */
   function ejeLindo(min, max) {
@@ -110,6 +125,14 @@
   const fz = formas;
 
   function dibujarExtra() {
+    // también al predecir: las curvas en gris de todo el movimiento darían la respuesta
+    if (oc('alguna') || bloqueado()) {
+      geo.gExtra = null;
+      const { ctx, w, h } = Gr.prepararLienzo($('gExtra'));
+      ctx.font = `15px ${Gr.LETRA}`; ctx.fillStyle = COL.suave; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('La gráfica se muestra', w / 2, h / 2 - 10); ctx.fillText('al resolver la pregunta.', w / 2, h / 2 + 10);
+      return;
+    }
     const g = estado.graf[estado.montaje], t = estado.t, M = estado.muestras, sol = estado.sol, fo = fz();
     const hasta = M.filter(e => e.t <= t + 1e-12);
     const serie = (lst, fx, fy) => lst.map(e => [fx(e), fy(e)]);
@@ -212,7 +235,7 @@
       if (e.fase === 'llegada') { rendimiento = e.Ep / e.Eelec; titulo = 'Sankey del viaje completo'; }
     }
     const salidas = fo.formas.map(k => ({ k, val: e[k] })).concat(fo.termicas.map(k => ({ k, val: e[k], disipada: true })));
-    Es.dibujarSankey($('gSankey'), { entrada, salidas, ref: estado.ref, titulo, rendimiento, vacio: 'El motor todavía no recibe energía.' });
+    Es.dibujarSankey($('gSankey'), { entrada, salidas, ref: estado.ref, titulo, rendimiento, oculta: ocForma, vacio: 'El motor todavía no recibe energía.' });
   }
 
   function dibujarTodo() {
@@ -221,9 +244,9 @@
     if (m === 'pista' && sol.tReposo !== null && estado.t >= sol.tReposo - 1e-9) fin = 'El carrito se detuvo';
     if (m === 'vertical' && estado.t >= sol.tFin - 1e-9) fin = 'Vuelve al punto de lanzamiento';
     if (m === 'motor' && e.fase === 'llegada') fin = 'Llegó: el freno lo sujeta';
-    Es.dibujarEscena($('escena'), { sol, est: e, ver: estado.ver, jugando: estado.jugando, fin });
+    Es.dibujarEscena($('escena'), { sol, est: e, ver: estado.ver, jugando: estado.jugando, fin, oc });
     const fo = fz();
-    Es.dibujarBarras($('gBarras'), { est: e, ref: estado.ref, formas: fo.formas, termicas: fo.termicas, electrica: fo.electrica, lineaRef: m === 'motor' ? undefined : sol.E0 });
+    Es.dibujarBarras($('gBarras'), { est: e, ref: estado.ref, formas: fo.formas, termicas: fo.termicas, electrica: fo.electrica, lineaRef: m === 'motor' ? undefined : sol.E0, oculta: ocForma });
     sankey();
     dibujarExtra();
     $('valT').innerHTML = `${v_('t')} = ${numero(estado.t, 2)} s`;
@@ -234,21 +257,21 @@
   /* ---------- Lecturas ---------- */
   function lecturas(e) {
     const sol = estado.sol, m = sol.montaje, c = sol.cfg, fo = fz();
-    const fila = (cls, th, v, u) => `<tr class="${cls}"><th>${th}</th><td>${v}</td><td class="u">${u}</td></tr>`;
+    const fila = (cls, th, v, u, ocultar) => `<tr class="${cls}"><th>${th}</th><td>${ocultar ? '?' : v}</td><td class="u">${u}</td></tr>`;
     let h = '';
-    if (m === 'vertical') h += fila('c-pos', `${v_('y')} <small>altura</small>`, n2(e.y), 'm');
-    else h += fila('c-pos', `${v_('s')} <small>posición en la pista</small>`, n2(e.s), 'm');
-    h += fila('c-vel', `${v_('v')} <small>velocidad</small>`, n2(e.v), 'm s⁻¹');
-    h += fila('c-ek', `${sub('E', 'k')} <small>= ½${v_('mv')}²</small>`, nJ(e.Ek), 'J');
-    h += fila('c-ep', `${sub('E', 'p')} <small>= ${v_('mg')}${m === 'motor' ? 'Δ' : ''}${v_('h')}</small>`, nJ(e.Ep), 'J');
-    if (fo.formas.includes('Ee')) h += fila('c-ee', `${sub('E', 'H')} <small>= ½${v_('k')}Δ${v_('x')}²</small>`, nJ(e.Ee), 'J');
-    for (const k of fo.termicas) h += fila('c-term', `${F[k].nombre.replace('térmica ', 'térmica<br><small>')}${F[k].nombre.includes('(') ? '</small>' : ''}`, nJ(e[k]), 'J');
-    h += fila('c-total', `<b>total</b>`, nJ(e.total), 'J');
+    if (m === 'vertical') h += fila('c-pos', `${v_('y')} <small>altura</small>`, n2(e.y), 'm', oc('alt'));
+    else h += fila('c-pos', `${v_('s')} <small>posición en la pista</small>`, n2(e.s), 'm', oc('alt'));
+    h += fila('c-vel', `${v_('v')} <small>velocidad</small>`, n2(e.v), 'm s⁻¹', oc('cin'));
+    h += fila('c-ek', `${sub('E', 'k')} <small>= ½${v_('mv')}²</small>`, nJ(e.Ek), 'J', oc('cin'));
+    h += fila('c-ep', `${sub('E', 'p')} <small>= ${v_('mg')}${m === 'motor' ? 'Δ' : ''}${v_('h')}</small>`, nJ(e.Ep), 'J', oc('alt'));
+    if (fo.formas.includes('Ee')) h += fila('c-ee', `${sub('E', 'H')} <small>= ½${v_('k')}Δ${v_('x')}²</small>`, nJ(e.Ee), 'J', oc('elas'));
+    for (const k of fo.termicas) h += fila('c-term', `${F[k].nombre.replace('térmica ', 'térmica<br><small>')}${F[k].nombre.includes('(') ? '</small>' : ''}`, nJ(e[k]), 'J', oc('term'));
+    h += fila('c-total', `<b>total</b>`, nJ(e.total), 'J', oc('elas'));
     if (m === 'motor') {
-      h += fila('c-ft', `${sub('F', 'T')} <small>cuerda</small>`, n2(e.FT), 'N');
-      h += fila('c-ft', `${v_('P')} <small>= ${sub('F', 'T')}${v_('v')}</small>`, n2(e.P), 'W');
-      h += fila('c-elec', `potencia eléctrica`, n2(e.Pe), 'W');
-      h += fila('c-elec', `eléctrica recibida`, nJ(e.Eelec), 'J');
+      h += fila('c-ft', `${sub('F', 'T')} <small>cuerda</small>`, n2(e.FT), 'N', oc('pot'));
+      h += fila('c-ft', `${v_('P')} <small>= ${sub('F', 'T')}${v_('v')}</small>`, n2(e.P), 'W', oc('pot'));
+      h += fila('c-elec', `potencia eléctrica`, n2(e.Pe), 'W', oc('pot'));
+      h += fila('c-elec', `eléctrica recibida`, nJ(e.Eelec), 'J', oc('pot'));
     }
     $('tablaLecturas').innerHTML = h;
     // trabajos
@@ -263,7 +286,7 @@
     let t = filas.map(([, th, v]) => fila('', th, nJ(v), 'J')).join('');
     t += fila('c-suma', `<b>suma</b> <small>Σ${v_('W')}</small>`, nJ(suma), 'J');
     t += fila('c-ek', `Δ${sub('E', 'k')}`, nJ(e.Ek - e0.Ek), 'J');
-    $('tablaTrabajos').innerHTML = t;
+    $('tablaTrabajos').innerHTML = oc('trab') ? `<tr><td class="oculto-txt">Se muestra al resolver la pregunta.</td></tr>` : t;
 
     // estado
     const ec = $('estadoEnergia');
@@ -308,19 +331,23 @@
     if (estado.jugando) requestAnimationFrame(cuadro); else { ultimoT = null; dibujarTodo(); }
   }
   function actualizarBoton() {
-    const fin = estado.t >= estado.sol.tFin - 1e-9;
+    const fin = estado.t >= estado.sol.tFin - 1e-9, bloq = bloqueado();
+    for (const id of ['btnPlay', 'btnAdelante', 'barraTiempo']) $(id).disabled = bloq;
+    $('reproduccion').classList.toggle('bloqueada', bloq);
+    $('reproduccion').title = bloq ? 'Responde primero la pregunta; después pulsa «Empezar» para comprobarlo.' : '';
     $('btnPlay').setAttribute('aria-label', estado.jugando ? 'Pausar' : 'Empezar');
     $('txtPlay').textContent = estado.jugando ? 'Pausar' : (fin && estado.t > 0 ? 'Repetir' : estado.t > 0 ? 'Seguir' : 'Empezar');
     $('icoPlay').hidden = estado.jugando; $('icoPausa').hidden = !estado.jugando;
     $('barraTiempo').value = estado.t;
   }
   function reproducir() {
+    if (bloqueado()) return;
     if (estado.t >= estado.sol.tFin - 1e-9) estado.t = 0;
     if (!estado.jugando) { estado.jugando = true; ultimoT = null; requestAnimationFrame(cuadro); }
     dibujarTodo();
   }
   function pausar() { estado.jugando = false; if (estado.sol) actualizarBoton(); }
-  function irA(t) { estado.t = Math.min(estado.sol.tFin, Math.max(0, t)); dibujarTodo(); }
+  function irA(t) { if (bloqueado() && t > 0) t = 0; estado.t = Math.min(estado.sol.tFin, Math.max(0, t)); dibujarTodo(); }
   $('btnPlay').addEventListener('click', () => (estado.jugando ? (pausar(), dibujarTodo()) : reproducir()));
   $('btnReiniciar').addEventListener('click', () => { pausar(); irA(0); });
   $('btnAtras').addEventListener('click', () => { pausar(); irA(estado.t - 0.05); });
@@ -375,10 +402,13 @@
     if (c.tipo !== 'opciones') $('o-' + c.id).textContent = texto(c, x);
     avisos(); visibilidad(); recalcular(); dibujarTodo();
   }
+  function marcarMontaje() {
+    document.querySelectorAll('#escenas .nivel').forEach(b => { const a = b.dataset.montaje === estado.montaje; b.classList.toggle('activo', a); b.setAttribute('aria-pressed', String(a)); });
+  }
   function ponerMontaje(m) {
     pausar();
     estado.montaje = m;
-    document.querySelectorAll('#escenas .nivel').forEach(b => { const a = b.dataset.montaje === m; b.classList.toggle('activo', a); b.setAttribute('aria-pressed', String(a)); });
+    marcarMontaje();
     avisos(); construirControles(); recalcular(); dibujarTodo();
   }
   document.querySelectorAll('#escenas .nivel').forEach(b => b.addEventListener('click', () => ponerMontaje(b.dataset.montaje)));
@@ -407,9 +437,120 @@
     else if (e.key === 'ArrowLeft') { pausar(); irA(estado.t - 0.05); }
   });
 
+  /* ---------- Niveles con preguntas guiadas ---------- */
+  NV.NIVELES.forEach((_, i) => { estado.preg[i + 1] = 0; });
+  function ponerVer(ver) {
+    estado.ver.fuerzas = !!(ver && ver.fuerzas); $('chkFuerzas').checked = estado.ver.fuerzas;
+    estado.ver.huellas = false; $('chkHuellas').checked = false;
+  }
+  function cargarSituacion(id) {
+    const sit = NV.SIT[id];
+    pausar();
+    estado.montaje = sit.montaje;
+    estado.par[sit.montaje] = Object.assign({}, INICIAL[sit.montaje], sit.par);
+    estado.graf[sit.montaje] = sit.graf || 'Et';
+    estado.sit = id;
+    ponerVer({ fuerzas: sit.fuerzas });
+    marcarMontaje(); avisos(); construirControles(); recalcular(); dibujarTodo();
+  }
+  function pintarNiveles() {
+    $('niveles').innerHTML = NV.NIVELES.map((nv, i) => `<button class="nivel${estado.modo === i + 1 ? ' activo' : ''}" data-modo="${i + 1}" aria-pressed="${estado.modo === i + 1}" title="${nv.nombre}"><b>Nivel ${i + 1}</b> ${nv.corto}</button>`).join('') +
+      `<button class="nivel libre${estado.modo === 0 ? ' activo' : ''}" data-modo="0" aria-pressed="${estado.modo === 0}">Laboratorio libre</button>`;
+    document.querySelectorAll('#niveles .nivel').forEach(b => b.addEventListener('click', () => ponerModo(Number(b.dataset.modo))));
+  }
+  function ponerModo(m) {
+    pausar();
+    estado.modo = m;
+    pintarNiveles();
+    $('escenas').hidden = m !== 0;
+    $('guia').hidden = m === 0;
+    if (m === 0) { estado.sit = null; $('ajustes').open = true; ponerMontaje(estado.montaje); return; }
+    irPregunta(estado.preg[m], true);
+  }
+  function irPregunta(i, forzar) {
+    const nv = NV.NIVELES[estado.modo - 1];
+    i = Math.max(0, Math.min(nv.preguntas.length - 1, i));
+    estado.preg[estado.modo] = i;
+    const q = nv.preguntas[i];
+    if (forzar || q.sit !== estado.sit) cargarSituacion(q.sit);
+    else { visibilidad(); dibujarTodo(); }
+    $('ajustes').open = !!q.ajustes || window.innerWidth >= 900;
+    pintarGuia();
+  }
+  function pintarGuia() {
+    const nv = NV.NIVELES[estado.modo - 1], i = estado.preg[estado.modo], q = nv.preguntas[i], r = estado.resp[clave()] || {};
+    $('guiaNum').textContent = `${nv.nombre} · ${i + 1} de ${nv.preguntas.length}`;
+    $('guiaPuntos').innerHTML = nv.preguntas.map((_, j) => {
+      const rj = estado.resp[`${estado.modo}-${j}`];
+      return `<button class="${j === i ? 'actual' : ''}${rj && rj.bien ? ' bien' : ''}" data-i="${j}" aria-label="Pregunta ${j + 1}${rj && rj.bien ? ' (resuelta)' : ''}"></button>`;
+    }).join('');
+    $('guiaPuntos').querySelectorAll('button').forEach(b => b.addEventListener('click', () => irPregunta(Number(b.dataset.i))));
+    $('guiaSit').textContent = NV.SIT[q.sit].nombre;
+    $('guiaTexto').innerHTML = q.texto + (bloqueado() ? '<p class="guia-aviso">Primero responde; después podrás pulsar «Empezar» para comprobarlo.</p>' : '');
+    const corr = $('guiaCorr');
+    if (q.tipo === 'opcion') {
+      $('guiaResp').innerHTML = q.opciones.map((o, j) => {
+        const cls = r.bien && o[1] ? ' bien' : (r.malas || []).includes(j) ? ' mal' : '';
+        return `<button class="opc${cls}" data-j="${j}"${r.bien || cls ? ' disabled' : ''}>${o[0]}</button>`;
+      }).join('');
+      $('guiaResp').querySelectorAll('.opc').forEach(b => b.addEventListener('click', () => elegir(Number(b.dataset.j))));
+    } else {
+      $('guiaResp').innerHTML = `<div class="guia-valor"><input id="guiaInput" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta"${r.bien ? ' disabled' : ''} value="${r.texto || ''}">` +
+        `<span>${q.unidad || ''}</span><button class="boton mini primario" id="guiaComprobar"${r.bien ? ' disabled' : ''}>Comprobar</button></div>`;
+      $('guiaComprobar').addEventListener('click', comprobar);
+      $('guiaInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') comprobar(); });
+    }
+    corr.hidden = !r.mensaje; corr.className = 'correccion ' + (r.clase || ''); corr.innerHTML = r.mensaje || '';
+    const ver = $('guiaVerRes'); if (ver) ver.addEventListener('click', verResolucion);
+    $('guiaAnt').disabled = i === 0; $('guiaSig').disabled = i === nv.preguntas.length - 1;
+  }
+  function trasResolver() { visibilidad(); dibujarTodo(); pintarGuia(); }
+  function elegir(j) {
+    const q = pregActual(), r = estado.resp[clave()] = estado.resp[clave()] || { malas: [] };
+    if (q.opciones[j][1]) Object.assign(r, { bien: true, clase: 'bien', mensaje: `<b>¡Correcto!</b> ${q.explicacion}` });
+    else { r.malas.push(j); Object.assign(r, { clase: 'pista', mensaje: `<b>No es así.</b> ${q.opciones[j][2]}` }); }
+    trasResolver();
+  }
+  const leerNumero = (txt) => Number(txt.replace(/\s/g, '').replace(',', '.').replace('−', '-').replace('–', '-'));
+  // Corrección de un valor (también la usan las pruebas): con «medir», la respuesta sale de la simulación
+  function corregir(q, par, x, sol) {
+    const med = q.medir ? q.medir(sol) : null;
+    const correcta = med ? med.valor : q.respuesta(par), tol = q.tol || 0.02;
+    const cerca = (a, b) => Math.abs(a - b) <= (q.tolAbs || 0) + tol * Math.abs(b) + 1e-9;
+    if (cerca(x, correcta)) return { bien: true };
+    const err = (q.errores || []).find(er => cerca(x, er.valorMedido ? er.valorMedido(med) : er.valor(par)));
+    if (err) return { bien: false, texto: err.texto };
+    if (Math.abs(correcta) > 1e-9 && Math.abs(x + correcta) <= 0.02 * Math.abs(correcta)) return { bien: false, texto: 'El valor está bien; revisa el signo.' };
+    if (Math.abs(correcta) > 1e-9 && [1000, 0.001, 100, 0.01].some(f => Math.abs(x - correcta * f) <= 0.02 * Math.abs(correcta * f))) return { bien: false, texto: 'Revisa las unidades: el resultado va en ' + (q.unidad || 'las unidades del SI') + '.' };
+    return { bien: false, texto: q.pista };
+  }
+  const resolucion = (q) => q.resolucion(P(), q.medir ? q.medir(estado.sol) : undefined);
+  function comprobar() {
+    const q = pregActual(), r = estado.resp[clave()] = estado.resp[clave()] || { intentos: 0 };
+    const txt = $('guiaInput').value.trim(); r.texto = txt;
+    const x = leerNumero(txt);
+    if (!txt || !isFinite(x)) { Object.assign(r, { clase: 'pista', mensaje: 'Escribe un número (con coma o punto decimal).' }); pintarGuia(); return; }
+    const res = corregir(q, P(), x, estado.sol);
+    if (res.bien) Object.assign(r, { bien: true, clase: 'bien', mensaje: `<b>¡Correcto!</b><br>${resolucion(q)}` });
+    else {
+      r.intentos = (r.intentos || 0) + 1;
+      Object.assign(r, { clase: 'pista', mensaje: `<b>Todavía no.</b> ${res.texto}` + (r.intentos >= 2 ? '<br><button class="boton mini" id="guiaVerRes">Ver resolución</button>' : '') });
+    }
+    trasResolver();
+  }
+  function verResolucion() {
+    const q = pregActual(), r = estado.resp[clave()];
+    Object.assign(r, { vista: true, clase: 'solucion', mensaje: resolucion(q) });
+    trasResolver();
+  }
+  $('guiaAnt').addEventListener('click', () => irPregunta(estado.preg[estado.modo] - 1));
+  $('guiaSig').addEventListener('click', () => irPregunta(estado.preg[estado.modo] + 1));
+  $('guiaReiniciar').addEventListener('click', () => { if (estado.sit) { cargarSituacion(estado.sit); pintarGuia(); } });
+
   // ---------- Inicio ----------
-  ponerMontaje('pista');
+  pintarNiveles();
+  ponerModo(1);
   new ResizeObserver(() => dibujarTodo()).observe(document.querySelector('.taller'));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(dibujarTodo);
-  window.__simEnergia = { estado, irA, dibujarTodo, recalcular, P, ponerMontaje, reproducir, pausar, alCambiar, construirControles };
+  window.__simEnergia = { estado, irA, dibujarTodo, recalcular, P, ponerMontaje, reproducir, pausar, alCambiar, construirControles, ponerModo, irPregunta, cargarSituacion, elegir, verResolucion, corregir, oc, bloqueado };
 })();

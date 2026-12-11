@@ -501,3 +501,4 @@ input[type="range"] { accent-color: var(--azul); height: 24px; margin: 0; cursor
 @media (max-width: 899px) {
   .energia .col-principal .escena-caja canvas { height: 230px; }
 }
+.valores .tabla-ab td.oculto-txt { color: var(--tinta-suave); font-style: italic; white-space: normal; }

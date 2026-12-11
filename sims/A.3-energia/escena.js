@@ -200,6 +200,8 @@
 
   /* ============== Escena ============== */
   let ultimo = null, pendiente = false;
+  // o.oc(k): ¿se oculta la clave k ('cin', 'alt', 'pot'…) mientras no se responda la pregunta?
+  const oc = (o, k) => !!(o.oc && o.oc(k));
   /* o = { sol, est, ver: {valores, fuerzas, huellas}, jugando, fin } */
   function dibujarEscena(cv, o) {
     ultimo = o;
@@ -310,7 +312,7 @@
       const sx = px - Math.cos(a) * 2 + Math.sin(a) * -22, sy = py + Math.sin(a) * 2 - Math.cos(a) * 22;
       sensorMov(ctx, sx, sy, Math.PI - a + 0 * a, o.jugando, ahora);
       if (ancha) {
-        const it = interfaz(ctx, w - 56, yMesa, o.jugando, ahora, pantallaBarras(e, sol.E0 || 1));
+        const it = interfaz(ctx, w - 56, yMesa, o.jugando, ahora, o.oc && o.oc('alguna') ? null : pantallaBarras(e, sol.E0 || 1));
         cable(ctx, sx + 6, sy - 9, it.x + it.w / 2, it.y, sx + 30, sy - 30, it.x + 20, it.y - 40);
         const alfa = Math.max(0.25, Math.min(1, Math.hypot(cxp - sx, cyp - sy) / 60 - 0.5));
         rotulo(ctx, 'sensor de movimiento', sx - 24, sy - 4, 'right', alfa);
@@ -353,8 +355,8 @@
     // valores: v y altura del carrito
     if (o.ver.valores) {
       const [vx, vy] = aPantalla(cxp, cyp, ang, 0, car.arriba - 14);
-      pildoraValor(ctx, [['v', true], [' = ' + n2(e.v) + ' m s⁻¹', false]], vx, Math.max(14, vy - (o.ver.fuerzas ? e.FN * PX_N * Math.cos(ang) + 20 : 0)), FORMAS.Ek.color, FORMAS.Ek.fondo, w);
-      if (e.y > 0.01) {
+      pildoraValor(ctx, [['v', true], [' = ' + (oc(o, 'cin') ? '?' : n2(e.v) + ' m s⁻¹'), false]], vx, Math.max(14, vy - (o.ver.fuerzas ? e.FN * PX_N * Math.cos(ang) + 20 : 0)), FORMAS.Ek.color, FORMAS.Ek.fondo, w);
+      if (e.y > 0.01 && e.t > 0 && !oc(o, 'alt')) {
         const yp = cyp, xa = cxp + car.wC / 2 + 10;
         ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = FORMAS.Ep.color; ctx.lineWidth = 1; linea(ctx, xa, yp, xa, Y(0)); ctx.restore();
         pildoraValor(ctx, [['y', true], [' = ' + n2(e.y) + ' m', false]], xa + 34, (yp + Y(0)) / 2, FORMAS.Ep.color, FORMAS.Ep.fondo, w);
@@ -399,7 +401,7 @@
     ctx.fillRect(xV, ySens - 16, xL - xV, 4); ctx.strokeRect(xV, ySens - 16, xL - xV, 4);
     sensorMov(ctx, xL, ySens + 4, Math.PI / 2, o.jugando, ahora);
     if (ancha) {
-      const it = interfaz(ctx, xV - 90, yMesa, o.jugando, ahora, pantallaBarras(e, sol.E0));
+      const it = interfaz(ctx, xV - 90, yMesa, o.jugando, ahora, o.oc && o.oc('alguna') ? null : pantallaBarras(e, sol.E0));
       cable(ctx, xL - 14, ySens - 6, it.x + it.w / 2, it.y, xV - 30, ySens - 2, it.x + it.w / 2, it.y - 60);
       rotulo(ctx, 'sensor de movimiento', xL + 18, ySens - 4, 'left', Math.max(0.25, Math.min(1, (Y(e.y) - ySens - 20) / 40)));
     }
@@ -428,8 +430,8 @@
       if (Math.abs(e.Fd) > 1e-6) flechaFuerza(ctx, { tipo: 'Fd', F: Math.abs(e.Fd), dir: [0, e.Fd > 0 ? -1 : 1] }, xL - (e.Fd > 0 ? 0 : 0), yb, 0, R, R, w, h, 12);
     }
     if (o.ver.valores) {
-      pildoraValor(ctx, [['v', true], [' = ' + n2(e.v) + ' m s⁻¹', false]], xL + 70, yb, FORMAS.Ek.color, FORMAS.Ek.fondo, w);
-      if (e.y > 0.02) pildoraValor(ctx, [['y', true], [' = ' + n2(e.y) + ' m', false]], xL - 30 - (ancha ? 70 : 40), yb, FORMAS.Ep.color, FORMAS.Ep.fondo, w);
+      pildoraValor(ctx, [['v', true], [' = ' + (oc(o, 'cin') ? '?' : n2(e.v) + ' m s⁻¹'), false]], xL + 70, yb, FORMAS.Ek.color, FORMAS.Ek.fondo, w);
+      if (e.y > 0.02 && !oc(o, 'alt')) pildoraValor(ctx, [['y', true], [' = ' + n2(e.y) + ' m', false]], xL - 30 - (ancha ? 70 : 40), yb, FORMAS.Ep.color, FORMAS.Ep.fondo, w);
     }
     return false;
   }
@@ -495,7 +497,7 @@
     if (ancha) {
       const it = interfaz(ctx, w - 62, yMesa, o.jugando, ahora, (cx, x, y, ww, hh) => {
         cx.font = `700 10px ${LETRA}`; cx.fillStyle = '#9C6500'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-        cx.fillText(numero(e.Pe, 2) + ' W', x + ww / 2, y + hh / 2 + 0.5);
+        cx.fillText(oc(o, 'pot') ? '? W' : numero(e.Pe, 2) + ' W', x + ww / 2, y + hh / 2 + 0.5);
       });
       cable(ctx, mx + 30, my + 4, it.x + it.w / 2, it.y, mx + 70, my - 20, it.x + 30, it.y - 60);
       rotulo(ctx, 'medidor de potencia', it.x - 6, it.y + it.h / 2, 'right');
@@ -513,13 +515,14 @@
     }
     if (o.ver.valores) {
       const [vx, vy] = aPantalla(cxp, cyp, th, 0, car.arriba - 14);
-      pildoraValor(ctx, [['v', true], [' = ' + n2(e.v) + ' m s⁻¹', false]], vx - 30, Math.max(14, vy - (o.ver.fuerzas ? e.FN * PX_N * Math.cos(th) + 20 : 0)), FORMAS.Ek.color, FORMAS.Ek.fondo, w);
+      pildoraValor(ctx, [['v', true], [' = ' + (oc(o, 'cin') ? '?' : n2(e.v) + ' m s⁻¹'), false]], vx - 30, Math.max(14, vy - (o.ver.fuerzas ? e.FN * PX_N * Math.cos(th) + 20 : 0)), FORMAS.Ek.color, FORMAS.Ek.fondo, w);
     }
     return mueve;
   }
 
   /* ============== Barras de energía ============== */
-  /* o = { est, ref (energía de la escala), formas: ['Ek','Ep',...], termicas: [...], electrica (bool), ocultas } */
+  /* o = { est, ref (energía de la escala), formas: ['Ek','Ep',...], termicas: [...], electrica (bool), oculta(k) → bool
+     con k = 'Ek' | 'Ep' | 'Ee' | 'term' | 'total' | 'Eelec' } */
   function dibujarBarras(cv, o) {
     const { ctx, w, h } = prepararLienzo(cv);
     if (w < 40) return;
@@ -550,7 +553,7 @@
       ctx.strokeStyle = COL.tinta; ctx.lineWidth = g.total ? 2 : 1.2;
       ctx.strokeRect(cx - bw / 2, y, bw, y0 - y);
       // valor
-      const txt = o.ocultas ? '?' : nJ(g.val);
+      const txt = o.oculta && o.oculta(g.k) ? '?' : nJ(g.val);
       ctx.font = `700 12px ${LETRA}`; ctx.fillStyle = g.total ? COL.tinta : (FORMAS[g.k] ? (FORMAS[g.k].texto || FORMAS[g.k].color) : TERM);
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(txt, cx, Math.max(M.arr - 2, y - 3));
       // nombre
@@ -565,7 +568,7 @@
   }
 
   /* ============== Sankey en vivo ============== */
-  /* o = { entrada: {k, val, nombre}, salidas: [{k, val, util (a la derecha) | disipada (abajo)}], ref, titulo, ocultas, rendimiento } */
+  /* o = { entrada: {k, val, nombre}, salidas: [{k, val, disipada (abajo)}], ref, titulo, oculta(k) → bool, rendimiento } */
   function dibujarSankey(cv, o) {
     const { ctx, w, h } = prepararLienzo(cv);
     if (w < 60) return;
@@ -587,7 +590,8 @@
     const gap = 6, rMin = 8;
     // espacio horizontal que necesitan las bandas que bajan
     let xS = x0 + Math.max(36, Math.min(80, (xR - x0) * 0.28));
-    const valTxt = (v) => o.ocultas ? '?' : nJ(v) + ' J';
+    const ocK = (k) => !!(o.oculta && o.oculta(TERMICAS.includes(k) ? 'term' : k));
+    const valTxt = (v, k) => ocK(k) ? '?' : nJ(v) + ' J';
     // entrada
     const colEnt = FORMAS[o.entrada.k].color;
     ctx.fillStyle = colEnt; ctx.fillRect(x0, yTop, xS - x0, Wd);
@@ -604,11 +608,11 @@
       if (ym - (y + ww / 2) > 3) { ctx.strokeStyle = col; ctx.lineWidth = 1; linea(ctx, xR + 2, y + ww / 2, xR + 2, ym - 6); }
       const nombre = FORMAS[s.k].corto || FORMAS[s.k].nombre;
       ctx.font = `700 12px ${LETRA}`; ctx.fillStyle = FORMAS[s.k].texto || col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(nombre, xR + 5, ym - 7); ctx.fillText(valTxt(s.val), xR + 5, ym + 7);
+      ctx.fillText(nombre, xR + 5, ym - 7); ctx.fillText(valTxt(s.val, s.k), xR + 5, ym + 7);
       y += ww;
     }
     // bandas que bajan (energía disipada): la de más abajo gira primero; sus rótulos no se pisan
-    const anchoEt = (s) => { ctx.font = `700 11.5px ${LETRA}`; return Math.max(...(FORMAS[s.k].lineas || [FORMAS[s.k].nombre]).concat([valTxt(s.val)]).map(t => ctx.measureText(t).width)); };
+    const anchoEt = (s) => { ctx.font = `700 11.5px ${LETRA}`; return Math.max(...(FORMAS[s.k].lineas || [FORMAS[s.k].nombre]).concat([valTxt(s.val, s.k)]).map(t => ctx.measureText(t).width)); };
     let xc = xS + 4, yAb = yTop + Wd, centroAnt = null, anchoAnt = 0;
     const yFin = h - 44;
     const etiquetas = [];
@@ -630,18 +634,18 @@
       xc = xc + R - r + gap;
     }
     for (const et of etiquetas) {
-      const lin = (FORMAS[et.s.k].lineas || [FORMAS[et.s.k].nombre]).concat([valTxt(et.s.val)]);
+      const lin = (FORMAS[et.s.k].lineas || [FORMAS[et.s.k].nombre]).concat([valTxt(et.s.val, et.s.k)]);
       ctx.font = `700 11.5px ${LETRA}`; ctx.fillStyle = FORMAS[et.s.k].color; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       const x = Math.max(30, Math.min(w - 30, et.x));
       lin.forEach((t, i) => ctx.fillText(t, x, yFin + 2 + 13 * i));
     }
     // entrada: rótulo sobre la banda
-    const ne = o.entrada.nombre + ': ' + valTxt(o.entrada.val);
+    const ne = o.entrada.nombre + ': ' + valTxt(o.entrada.val, o.entrada.k);
     ctx.font = `700 12px ${LETRA}`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillStyle = FORMAS[o.entrada.k].texto || colEnt;
     ctx.fillText(ne, x0, yTop - 3);
     if (o.rendimiento !== undefined && o.rendimiento !== null) {
       ctx.font = `700 12px ${LETRA}`; ctx.fillStyle = COL.azulOsc; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-      ctx.fillText(o.ocultas ? 'rendimiento = ?' : 'rendimiento = ' + numero(o.rendimiento * 100, 0) + ' %', w - 6, 4);
+      ctx.fillText(o.oculta && o.oculta('rend') ? 'rendimiento = ?' : 'rendimiento = ' + numero(o.rendimiento * 100, 0) + ' %', w - 6, 4);
     }
   }
 
