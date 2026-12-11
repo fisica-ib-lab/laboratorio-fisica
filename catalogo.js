@@ -85,6 +85,15 @@ window.CATALOGO = {
       ruta: "sims/A.2-choques/",
       miniatura: "sims/A.2-choques/miniatura.svg",
       palabras: "choques colisiones cantidad de movimiento momento lineal impulso fuerza tiempo área conservación elástico inelástico explosión retroceso energía cinética rebote fuerza media airbag tercera ley carritos riel"
+    },
+    {
+      subtema: "A.3",
+      titulo: "Trabajo, energía y potencia",
+      descripcion: "Un carrito en una pista con rampas y lanzador de resorte, una pelota lanzada hacia arriba y un motor que sube un carrito. Barras de energía y diagrama de Sankey en vivo, trabajo de cada fuerza, energía disipada por el rozamiento y el aire, potencia y rendimiento.",
+      ficha: "A.3 · Trabajo, energía y potencia",
+      ruta: "sims/A.3-energia/",
+      miniatura: "sims/A.3-energia/miniatura.svg",
+      palabras: "energía trabajo potencia rendimiento eficiencia sankey cinética potencial gravitatoria elástica resorte conservación energía mecánica rozamiento térmica disipada resistencia del aire motor fuerza desplazamiento área P = Fv rampa carrito"
     }
   ],
 

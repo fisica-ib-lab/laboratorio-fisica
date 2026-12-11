@@ -265,6 +265,44 @@ gráfica F–t, manguera, arena, vectores). Verificación: `node pruebas/verific
 lo que mide `comun/choques.js` o un cálculo independiente; exacta y a 3 cifras pasan; cada error típico da su pista;
 una sola opción correcta y es la que da la simulación; textos sin NaN; 0 fallos).
 
+## Sexta simulación: «Trabajo, energía y potencia» (A.3) — `sims/A.3-energia/`
+
+Plan en el doc «Simulación 5 · Energía y Sankey (A.3) — descripción detallada» (claude.ai, 10 dic 2026); el profesor dijo
+«sigue» sin marcar decisiones ⇒ se tomaron las propuestas: nombre «Trabajo, energía y potencia», pista de tramos rectos
+(exacta), pelota con aire con valores, Ep desde el tramo horizontal (fija), densidad de energía solo en Practicar.
+Falta saber los números de apartado de la ficha A.3 para la tarjeta (ahora dice «A.3 · Trabajo, energía y potencia»).
+
+Física: `comun/energia.js` (sin pantalla). Tres montajes:
+- «pista»: rampa de bajada (15–45°, sale 10 cm por debajo de su extremo, altura h), tramo horizontal de 0,80 m (1,10 m con el
+  lanzador) y rampa de subida de 1,20 m; carrito de 0,16 m (0,25–1 kg). Por tramos con a constante; rozamiento μ mg cos φ
+  (μs = μd); uniones cortas sin pérdida; lanzador = resorte sin masa (MAS exacto con el equilibrio corrido por el rozamiento),
+  se separa en la longitud natural; topes: el choque se lleva toda la Ek (térmica «tope»). Sin rozamiento termina al volver
+  por segunda vez a v = 0 (`tVuelta`); con rozamiento, al quedar en reposo (+1 s) o a los 20 s.
+- «vertical»: pelota (0,05–0,5 kg, u 2–6 m s⁻¹); con aire F_d = C v² con C = 0,015 kg m⁻¹ (la misma pelota para cualquier
+  masa; las livianas se frenan más), RK4 de 0,5 ms con la energía disipada integrada a la vez.
+- «motor»: rampa de 1,50 m (5–30°), arranque 0,5 s, rapidez constante y frenado (a ≤ 0,8 g(sen θ + μ cos θ) para que la cuerda
+  siempre tire) de la marca 0,15 a 1,35 m; F_T = m(a + g sen θ + μ g cos θ), P = F_T v, eléctrica = P/η. Aquí Ep se mide desde
+  la salida (E0 = 0; todo sale de la eléctrica).
+estado(t): Ek, Ep, Ee (= E_H en pantalla), Eroz, Etope, Eaire, Emotor, Eelec, Eterm, total, W {peso, normal, roz, resorte,
+tope, aire, cuerda}, fuerzas (Fg, FN, Ff con signo, Fres, FT, Fd), P, Pe.
+Colores de energía (`FORMAS` en `escena.js`): Ek verde, Ep azul, E_H magenta `#B5367A` (como F_H), térmica terracota
+(rozamiento `#A8461F`, tope, aire, motor en tonos), eléctrica dorado. Fuerzas con los colores de A.2 (`FZ`), a escala
+(6,5 N⁻¹ px; 12 en la pelota), salvo que una fuerza muy pequeña (el rozamiento) se dibuja con 11 px como mínimo.
+Verificación: `node pruebas/verificar-energia.js` (≈13 millones de comprobaciones: total = E0 (o E0 + eléctrica), ΣW = ΔEk,
+W del peso = −mgΔh, segunda ley, v = ds/dt, continuidad, no sale de la pista, térmica no baja, reposo con |F_f| ≤ μF_N,
+rapidez al pie de la rampa y al salir del resorte, misma altura sin rozamiento, tiro vertical, motor: P = Fv, ∫P dt = W =
+área F–s, ∫Pe dt = eléctrica, rendimiento ≤ η; 0 fallos).
+
+Pantalla (`escena.js`, `sim.js`): selector de montaje; escena (pista de aluminio con patas, topes, lanzador, sensor de
+movimiento con cable e interfaz con mini barras; carrito girado según la pista con ruedas que giran y banderín; cota h,
+línea «Ep = 0», píldoras v e y; flechas de fuerza desde el borde; huellas cada 0,1 s; pista teñida donde pasó con
+rozamiento); paneles: barras de energía (térmica apilada por origen, total, eléctrica recibida), Sankey en vivo (entrada a la
+izquierda, lo que sigue en el sistema a la derecha, lo disipado hacia abajo; escala fija = energía de entrada total;
+rendimiento al llegar en el motor) y gráfica con selector (E–t, E–s o E–y, F–s con el área = trabajo, P–t en el motor).
+Lateral: controles, lecturas (energías, F_T, P = F_T v, potencia y energía eléctrica) y tabla de trabajos (cada fuerza, ΣW y ΔEk).
+**Hecho: etapa 1 (10 dic 2026) — motor físico + laboratorio libre**, pendiente de revisión del profesor.
+Faltan: etapa 2 Explorar (6 niveles), 3 Construir (Sankey a escala, barras, trabajo como área), 4 Practicar (20 tipos).
+
 ## Preguntas guiadas en Explorar de A.1 (20 nov 2026) — pendientes de revisión del profesor
 
 Tarjeta común `comun/guia.js` + `comun/guia.css` (arriba del lateral de Explorar, como en A.2): preguntas de opción

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" font-family="Calibri, Carlito, Arial, sans-serif">
+  <rect width="320" height="200" fill="#FFFFFF"/>
+  <!-- mesa -->
+  <rect x="0" y="100" width="320" height="3" fill="#EFE8DC"/>
+  <rect x="0" y="103" width="320" height="5" fill="#D3AC84"/>
+  <!-- patas -->
+  <g stroke="#1F2A36" stroke-width="1">
+    <rect x="22" y="52" width="4" height="44" fill="#8A97A6"/><path d="M18,96 h12 l2,4 h-16 z" fill="#5A6B7D"/>
+    <rect x="290" y="52" width="4" height="44" fill="#8A97A6"/><path d="M286,96 h12 l2,4 h-16 z" fill="#5A6B7D"/>
+    <path d="M96,96 h12 l2,4 h-16 z M170,96 h12 l2,4 h-16 z" fill="#5A6B7D"/>
+  </g>
+  <!-- Ep = 0 -->
+  <line x1="30" y1="92" x2="300" y2="92" stroke="#2E74B5" stroke-width="1" stroke-dasharray="4 3"/>
+  <!-- pista de aluminio: rampa de bajada, tramo horizontal y rampa de subida -->
+  <polyline points="14,44 80,92 190,92 300,44" fill="none" stroke="#1F2A36" stroke-width="8" stroke-linejoin="round"/>
+  <polyline points="14,44 80,92 190,92 300,44" fill="none" stroke="#E4E9EF" stroke-width="5.6" stroke-linejoin="round" transform="translate(0,1)"/>
+  <!-- huella de rozamiento -->
+  <polyline points="60,77.5 80,92 190,92 250,66" fill="none" stroke="#A8461F" stroke-width="2.5" stroke-opacity="0.28" stroke-linejoin="round" transform="translate(0,-1.5)"/>
+  <!-- cota de la altura de salida -->
+  <line x1="11" y1="47" x2="11" y2="92" stroke="#2E74B5" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="2" y="74" font-size="11" font-style="italic" font-weight="700" fill="#2E74B5">h</text>
+  <!-- carrito en la rampa de subida -->
+  <g transform="translate(246,65.5) rotate(-23.6)" stroke="#1F2A36">
+    <circle cx="-8" cy="-3.8" r="3.8" fill="#1F2A36"/><circle cx="8" cy="-3.8" r="3.8" fill="#1F2A36"/>
+    <circle cx="-8" cy="-3.8" r="1.8" fill="#C9D3DF" stroke="none"/><circle cx="8" cy="-3.8" r="1.8" fill="#C9D3DF" stroke="none"/>
+    <rect x="-14" y="-18" width="28" height="11" rx="3" fill="#B5CFEC" stroke-width="1.3"/>
+    <rect x="-13.3" y="-17.4" width="26.6" height="3" fill="#2E74B5" stroke="none"/>
+    <line x1="-10" y1="-18" x2="-10" y2="-30" stroke-width="1.2"/>
+    <path d="M-10,-30 L-19,-27 L-10,-24 z" fill="#F2B84B" stroke-width="1"/>
+  </g>
+  <!-- flecha de velocidad -->
+  <g transform="translate(262,48) rotate(-23.6)">
+    <line x1="0" y1="0" x2="22" y2="0" stroke="#1E7B4F" stroke-width="2.6"/>
+    <path d="M28,0 L20,-4 L20,4 z" fill="#1E7B4F"/>
+  </g>
+
+  <!-- barras de energía -->
+  <line x1="10" y1="186" x2="140" y2="186" stroke="#C9D3DF"/>
+  <line x1="10" y1="124" x2="140" y2="124" stroke="#1F2A36" stroke-width="1" stroke-dasharray="4 3"/>
+  <g stroke="#1F2A36" stroke-width="1">
+    <rect x="16" y="164.3" width="18" height="21.7" fill="#1E7B4F"/>
+    <rect x="46" y="161.2" width="18" height="24.8" fill="#2E74B5"/>
+    <rect x="76" y="170.5" width="18" height="15.5" fill="#A8461F"/>
+  </g>
+  <rect x="108" y="170.5" width="22" height="15.5" fill="#A8461F"/>
+  <rect x="108" y="145.7" width="22" height="24.8" fill="#2E74B5"/>
+  <rect x="108" y="124" width="22" height="21.7" fill="#1E7B4F"/>
+  <rect x="108" y="124" width="22" height="62" fill="none" stroke="#1F2A36" stroke-width="1.8"/>
+  <text x="25" y="196" font-size="10" font-style="italic" font-weight="700" fill="#1E7B4F" text-anchor="middle">E<tspan font-style="normal" font-size="7" dy="2">k</tspan></text>
+  <text x="55" y="196" font-size="10" font-style="italic" font-weight="700" fill="#2E74B5" text-anchor="middle">E<tspan font-style="normal" font-size="7" dy="2">p</tspan></text>
+  <text x="85" y="196" font-size="9" font-weight="700" fill="#A8461F" text-anchor="middle">térmica</text>
+  <text x="119" y="196" font-size="9" font-weight="700" fill="#1F2A36" text-anchor="middle">total</text>
+
+  <!-- Sankey -->
+  <text x="156" y="120" font-size="10" font-weight="700" fill="#1F4D78">Sankey</text>
+  <rect x="156" y="126" width="34" height="50" fill="#2E74B5"/>
+  <rect x="190" y="126" width="92" height="17.5" fill="#1E7B4F"/>
+  <path d="M282,123.5 L296,134.75 L282,146 z" fill="#1E7B4F"/>
+  <rect x="190" y="143.5" width="92" height="20" fill="#2E74B5"/>
+  <path d="M282,141 L296,153.5 L282,166 z" fill="#2E74B5"/>
+  <path d="M190,163.5 L196,163.5 A18.5,18.5 0 0 1 214.5,182 L214.5,186 L202,186 L202,182 A6,6 0 0 0 196,176 L190,176 z" fill="#A8461F"/>
+  <path d="M199,186 L217.5,186 L208.25,195 z" fill="#A8461F"/>
+</svg>
