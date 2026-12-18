@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="../../favicon.png?v=1">
+<title>Movimiento circular · A.2</title>
+<meta name="description" content="Simulación de movimiento circular en el laboratorio: disco con cuerda en una mesa de aire, monedas en una plataforma giratoria, auto en una curva, péndulo cónico, círculo vertical y auto en una loma. Velocidad, aceleración y fuerzas en cada instante.">
+<link rel="stylesheet" href="../../comun/estilo.css?v=202612180915">
+<script src="../../comun/docentes.js?v=202612180915"></script>
+<link rel="stylesheet" href="sim.css?v=202612180915">
+</head>
+<body>
+<header class="barra">
+  <a class="boton volver" href="../../">← Laboratorio</a>
+  <span class="marca">A.2</span>
+  <div>
+    <h1>Movimiento circular</h1>
+    <div class="sub">Velocidad angular y fuerza hacia el centro · <span class="var">v</span> = <span class="var">ωr</span> · <span class="var">a</span> = <span class="var">v</span>²/<span class="var">r</span> = <span class="var">ω</span>²<span class="var">r</span></div>
+  </div>
+  <nav class="accesos" aria-label="Accesos">
+    <a class="acceso acceso-materiales solo-docentes" href="../../materiales/"><span class="largo">Materiales para docentes</span><span class="corto">Docentes</span></a>
+    <a class="acceso acceso-pp" href="https://script.google.com/macros/s/AKfycbxDHmHfbRNaGnRdTrSKG6PamDaMl_wWhwGceZfeOowrxNBUlfYSZgq5N6ZK6btmq1Oo/exec" target="_blank" rel="noopener"><span class="largo">Past papers</span><span class="corto">Past papers</span></a>
+  </nav>
+</header>
+
+<nav class="pestanas" role="tablist" aria-label="Partes de la simulación">
+  <button role="tab" id="tab-explorar" aria-selected="true" aria-controls="panel-visor" data-panel="explorar">Explorar</button>
+  <button role="tab" id="tab-construir" aria-selected="false" disabled title="En preparación">Construir <span class="proximamente">próximamente</span></button>
+  <button role="tab" id="tab-practicar" aria-selected="false" disabled title="En preparación">Practicar <span class="proximamente">próximamente</span></button>
+</nav>
+
+<!-- ============ EXPLORAR ============ -->
+<section class="panel" id="panel-visor" role="tabpanel" aria-labelledby="tab-explorar">
+  <div class="niveles" id="niveles" role="group" aria-label="Niveles">
+    <span class="nivel" aria-disabled="true" title="En preparación">Niveles con preguntas guiadas <span class="proximamente">próximamente</span></span>
+    <button class="nivel libre activo" aria-pressed="true" tabindex="-1">Laboratorio libre</button>
+  </div>
+  <div class="escenas" id="escenas" role="group" aria-label="Montaje">
+    <button class="nivel activo" data-montaje="disco" aria-pressed="true">Disco con cuerda</button>
+    <button class="nivel" data-montaje="plataforma" aria-pressed="false">Plataforma giratoria</button>
+    <button class="nivel" data-montaje="curva" aria-pressed="false">Auto en una curva</button>
+    <button class="nivel" data-montaje="conico" aria-pressed="false">Péndulo cónico</button>
+    <button class="nivel" data-montaje="vertical" aria-pressed="false">Círculo vertical</button>
+    <button class="nivel" data-montaje="loma" aria-pressed="false">Auto en una loma</button>
+  </div>
+
+  <div class="taller fuerzas choques circular">
+    <div class="col-principal">
+      <div class="caja escena-caja"><canvas id="escena" aria-label="Montaje de laboratorio con el cuerpo en movimiento"></canvas></div>
+
+      <div class="reproduccion" id="reproduccion">
+        <button class="boton" id="btnReiniciar" title="Volver a t = 0" aria-label="Volver al inicio">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="2.5" height="12" fill="currentColor"/><polygon points="14,2 14,14 5.5,8" fill="currentColor"/></svg>
+        </button>
+        <button class="boton" id="btnAtras" title="Retroceder 0,05 s">◀</button>
+        <button class="boton primario" id="btnPlay" aria-label="Empezar">
+          <svg id="icoPlay" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,2 14,8 3,14" fill="currentColor"/></svg>
+          <svg id="icoPausa" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" hidden><rect x="3" y="2" width="3.5" height="12" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"/></svg>
+          <span id="txtPlay">Empezar</span>
+        </button>
+        <button class="boton" id="btnAdelante" title="Avanzar 0,05 s">▶</button>
+        <label class="barra-tiempo"><span class="sr">Instante</span>
+          <input type="range" id="barraTiempo" min="0" max="1" step="0.001" value="0" aria-label="Instante t en segundos"></label>
+        <span class="tiempo" id="valT"></span>
+        <button class="boton cortar" id="btnCortar" hidden>Cortar la cuerda</button>
+        <label class="rapidez"><span class="rap-txt">Rapidez</span>
+          <select id="rapidez" aria-label="Rapidez de reproducción">
+            <option value="0.1">×0,1</option>
+            <option value="0.25">×0,25</option>
+            <option value="0.5">×0,5</option>
+            <option value="1" selected>×1</option>
+            <option value="2">×2</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="caja graficas">
+        <div class="trio">
+          <div class="grafica"><canvas id="gDCL" aria-label="Diagrama de cuerpo libre, con la fuerza neta aparte"></canvas></div>
+          <div class="grafica"><canvas id="gMedio" aria-label="Variación de la velocidad o comparación de dos puntos"></canvas></div>
+          <div class="grafica"><canvas id="gExtra" aria-label="Gráfica de la fuerza"></canvas></div>
+        </div>
+        <div class="pie-graficas">
+          <label class="casilla" id="grupoComp" hidden><input type="checkbox" id="chkComp"> <span>Componentes de <span class="var">F</span><sub>T</sub></span></label>
+          <label class="giro" id="grupoGiro"><span>Giro en Δ<span class="var">t</span></span><input type="range" id="giro" min="5" max="120" step="5" value="60"><output id="oGiro">60°</output></label>
+          <span class="registro"><button class="boton mini" id="btnRegistrar" title="Guarda el punto actual en la gráfica">Registrar punto</button><button class="boton mini" id="btnBorrar" hidden>Borrar</button></span>
+          <span class="selector-graf" id="selectorGraf" role="group" aria-label="Tercera gráfica"></span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="lateral">
+      <details class="caja ajustes" id="ajustes" open>
+        <summary><h2>Prepara el experimento</h2></summary>
+        <div id="controles"></div>
+        <p class="ed-aviso" id="aviso" aria-live="polite"></p>
+        <div class="casillas-2">
+          <label class="casilla"><input type="checkbox" id="chkV" checked> <span>Velocidad <span class="var">v</span></span></label>
+          <label class="casilla"><input type="checkbox" id="chkA" checked> <span>Aceleración <span class="var">a</span></span></label>
+          <label class="casilla"><input type="checkbox" id="chkFuerzas"> Fuerzas</label>
+          <label class="casilla"><input type="checkbox" id="chkValores" checked> Valores</label>
+          <label class="casilla"><input type="checkbox" id="chkTray" checked> Trayectoria</label>
+          <label class="casilla"><input type="checkbox" id="chkHuellas"> Huellas cada 0,1 s</label>
+        </div>
+      </details>
+
+      <div class="caja valores">
+        <h2>Lecturas en este instante</h2>
+        <p class="estado-roz" id="estadoCirc"></p>
+        <table id="tablaLecturas" class="tabla-ab"></table>
+        <h2 class="sub-h">Fuerzas sobre el cuerpo y quién las ejerce</h2>
+        <table id="tablaFuerzas" class="tabla-ab"></table>
+        <p class="nota" id="notaCirc"></p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<footer class="pie">Física · Programa del Diploma · Laboratorio de Física IB</footer>
+
+<script src="../../comun/cinematica.js?v=202612180915"></script>
+<script src="../../comun/circular.js?v=202612180915"></script>
+<script src="../../comun/graficas.js?v=202612180915"></script>
+<script src="../A.2-fuerzas/escena.js?v=202612180915"></script>
+<script src="escena.js?v=202612180915"></script>
+<script src="sim.js?v=202612180915"></script>
+</body>
+</html>

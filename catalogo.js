@@ -87,6 +87,15 @@ window.CATALOGO = {
       palabras: "choques colisiones cantidad de movimiento momento lineal impulso fuerza tiempo área conservación elástico inelástico explosión retroceso energía cinética rebote fuerza media airbag tercera ley carritos riel"
     },
     {
+      subtema: "A.2",
+      titulo: "Movimiento circular",
+      descripcion: "Disco con cuerda en una mesa de aire, monedas en una plataforma giratoria, auto en una curva, péndulo cónico, círculo vertical y auto en una loma. Mira qué fuerza tira hacia el centro y qué pasa cuando no alcanza: corta la cuerda, haz deslizar la moneda o intenta completar el rizo.",
+      ficha: "A.2 · Ficha 1.3.15–1.3.17",
+      ruta: "sims/A.2-circular/",
+      miniatura: "sims/A.2-circular/miniatura.svg",
+      palabras: "movimiento circular uniforme fuerza centrípeta aceleración centrípeta velocidad angular período frecuencia rpm radián tangente centrífuga curva rozamiento plataforma giratoria moneda péndulo cónico rizo círculo vertical loma tensión normal rapidez mínima"
+    },
+    {
       subtema: "A.3",
       titulo: "Trabajo, energía y potencia",
       descripcion: "Un carrito en una pista con rampas y lanzador de resorte, una pelota lanzada hacia arriba y un motor que sube un carrito. Barras de energía y diagrama de Sankey en vivo, trabajo de cada fuerza, energía disipada por el rozamiento y el aire, potencia y rendimiento.",

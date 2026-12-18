@@ -352,6 +352,42 @@ Verificación: `node pruebas/verificar-practicar-energia.js` (1000 por tipo: res
 integral numérica—; exacta y a 3 cifras pasan, un 6 % lejos no; cada error típico da su pista; una sola opción correcta;
 textos sin NaN; 0 fallos).
 
+## Séptima simulación: «Movimiento circular» (A.2) — `sims/A.2-circular/`
+
+Plan en el doc «A.2 Movimiento circular — descripción de la simulación» (claude.ai, 18 dic 2026); el profesor dijo «sigue» sin
+marcar decisiones ⇒ se tomaron las propuestas: disco en mesa de aire (no tapón: la cuerda nunca quedaría horizontal), auto en
+curva y en loma añadidos al plan, F_T para la tensión (T es el período), F_V para la varilla, g = 9,81, √(5gr) marcada
+[Con A.3], «Medir μs» al final del nivel 3. Tarjeta «A.2 · Ficha 1.3.15–1.3.17» (cinemática, plano horizontal, plano vertical).
+Límites de la ficha: en el plano vertical solo se **pregunta** arriba y abajo; sin curvas peraltadas.
+
+Física: `comun/circular.js` (sin pantalla; vectores [x, y, z] siempre en 3D, z arriba). `simular(cfg)` → `estado(t)` con pos, v, a,
+fuerzas, neta, `circular` (si no gira, r y w son null). Montajes:
+- «disco»: mesa de aire 2,2 × 1,2 m, sentido ±1, `corte` (instante) ⇒ recta tangente hasta el borde.
+- «plataforma»: radio 0,35 m, una o dos monedas (P y Q), ω fija o creciente (0,2 rad s⁻²); umbral (ω²r)² + (αr)² = (μs g)²; al
+  deslizar la primera, ω queda fija y F_f = μd mg contra la velocidad relativa (RK4, 0,2 ms); al salir del borde cae 0,08 m. μd ≤ μs − 0,05.
+- «curva»: recta 0,7r, media vuelta y recta; si v² > μs g r derrapa con ruedas bloqueadas (recta tangente, a = μd g).
+- «conico»: soporte a 1,20 m, θ ≤ 70° (el control de ω se limita), ω² ≤ g/L ⇒ cuelga vertical; solo movimiento estable; `corte` ⇒ parábola.
+- «vertical»: tipo rizo | cuerda | varilla; φ desde abajo. Libre: RK4 + suelta en cos φ = (2gr − u²)/(3gr), parábola de duración 4v_z/g
+  hasta volver a la circunferencia; u² ≤ 2gr oscila. Rizo: entra y sale por pista horizontal de 1,6r. Varilla: rapidez constante y
+  F_V = ma − mg completa (con parte tangencial fuera de arriba y abajo).
+- «loma»: arco de ±10° y laderas rectas de 0,3r; rapidez constante. En el borde del arco despega con 0,8 % menos que √(gr):
+  `enFranja(v, r)` da esas rapideces y los controles las saltan.
+`variacionV(sol, t, giro)`: triángulo de velocidades (|Δv|/Δt → v²/r).
+Verificación: `node pruebas/verificar-circular.js` (≈6,7 millones de comprobaciones: ΣF = ma con a también derivada numéricamente,
+v tangente, a hacia el centro = v²/r, 4π²mr/T², continuidad al cortar/deslizar/despegar, energía, umbrales, F_f ≤ μs F_N, medio
+paso, valores del doc; con errores puestos a propósito la prueba falla; 0 fallos).
+
+Pantalla (`escena.js`, `sim.js`): usa también `../A.2-fuerzas/escena.js` (colores `FZ`, `salida`, `flechasFuerza`; se añade FV `#46525F`).
+**Nunca hay una flecha «fuerza centrípeta»**: F_neta va en recuadro aparte con su nota («apunta al centro: hace de fuerza
+centrípeta», «no apunta al centro: la rapidez está cambiando»…). Si se ven a y las fuerzas, la flecha de a se corre 10 px (las de fuerza
+siguen alineadas con el centro) y los valores de las fuerzas quedan en el diagrama. Paneles: diagrama de cuerpo libre (siempre de
+lado; en horizontal, el plano contiene F_neta y el centro queda a la izquierda); variación de v con «Giro en Δt» o, en vertical y
+loma, comparación de dos puntos; gráfica con selector (F_neta frente a ω², ω, v, f, r, con límite μs F_N y «Registrar punto»; fuerza
+frente a la posición; F_N frente a v en la loma). Botón «Cortar la cuerda/el hilo». Cámara lenta automática según el período, hasta que
+el alumno elige la rapidez; los movimientos periódicos se repiten solos.
+**Hecho: etapa 1 (18 dic 2026) — motor físico + laboratorio libre**, pendiente de revisión del profesor.
+Falta: etapa 2 (Explorar, 6 niveles ≈ 40 preguntas y «Medir μs»), 3 (Construir, 4 retos), 4 (Practicar, 27 tipos).
+
 ## Preguntas guiadas en Explorar de A.1 (20 nov 2026) — pendientes de revisión del profesor
 
 Tarjeta común `comun/guia.js` + `comun/guia.css` (arriba del lateral de Explorar, como en A.2): preguntas de opción
